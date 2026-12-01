@@ -20,6 +20,18 @@ All notable changes to this project are documented here. The format follows [Kee
 - `hotfix` runs `docs-check` and the independent adversarial review (`quality-review`) before its pull request, like every other change.
 - The `docs/DEPLOYMENT.md` readiness check ignores HTML comments, and its instruction comment no longer contains the markers the check looks for.
 
+### Changed
+
+- Claude Code permissions deny `Read(.env)` and `Read(.env.*)`, which match at any depth. The old `./.env` patterns matched only the root file.
+- Codex permissions tell the user that network access is off, so downloads (including the `refract` skill's fetch) ask to leave the sandbox.
+- `deploy-dev` reads the deployment policy from the default branch, like `deploy-prd`, and uses a different or not-yet-merged working-tree copy, or a remote other than `origin`, only on an explicit yes. Every later step uses that one copy, and gates run only after the user confirms.
+- `process-check` looks for leftover placeholders only in files refract wrote, so a project's own templates (Mustache, Helm) no longer fail it.
+- The `commit` skill allows a commit (never a push) on the default branch only when the user explicitly says so, typically for a repository's first commit. It reuses `security-check`, `process-check`, and test results only when the calling workflow ran them after its last change to any file; `implement` re-runs them after fixing review findings.
+- `quality-review` stays read-only: a reviewer that writes a test to prove a finding does so outside the working tree.
+- The process no longer requires the optional planning-and-task-breakdown skill, and `docs/TASK_BREAKDOWN.md` moves from tier T1 to T3 in `AGENTS.md`.
+- Hook descriptions say what each platform does on a failure: Claude Code and Codex send the agent back; omp and OpenCode show a warning.
+- Stale CLI-era wording: the security audit's release gate is in step 8, not 7; no more "generated configuration validates", "adapter", "process seed", or the removed Git hooks and hosting workflows. The docs index lists `DEPLOYMENT.md` and branch documents, and the support table header reads `MCP`.
+
 ### Added
 
 - Update mode handles what a release no longer writes: files a release withdraws, the files and merged entries of a platform the user turns off, and the keys of a feature the user turns off. Each removal is proposed as a set-aside or a diff; a declined removal is recorded as `kept`.

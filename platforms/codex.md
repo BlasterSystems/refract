@@ -12,7 +12,10 @@ Taken from refract 0.3.1's Codex adapter (verified 2026-11-18 against Codex 0.16
 
 `.codex/config.toml` collects permissions, subagents, and MCP. Merge into an existing file through a TOML-aware edit, and show the diff.
 
-- **Permissions.** Ask before leaving the sandbox; write only inside the workspace; no outbound network from tool commands. Sandboxed edits run without asking, and `.env` files are not protected. Tell the user both.
+- **Permissions.** Ask before leaving the sandbox; write only inside the workspace; no outbound network from tool commands. Tell the user three things:
+  - Sandboxed edits run without asking.
+  - `.env` files are not protected.
+  - Network access is off, so anything that downloads, including the `refract` skill fetching a release, asks to leave the sandbox first.
 
   ```toml
   approval_policy = "on-request"
@@ -40,4 +43,4 @@ Taken from refract 0.3.1's Codex adapter (verified 2026-11-18 against Codex 0.16
 
 ## Support row
 
-| OpenAI Codex | Enabled | `AGENTS.md` | `.agents/skills` | `$<skill>` or `/skills` | `.codex/config.toml` (sandboxed edits run without asking; no `.env` protection; trusted projects only) | `AGENTS.md` | `.codex/agents/*.toml` | `.codex/config.toml` | `.codex/hooks.json` Stop hook (trusted projects only) |
+| OpenAI Codex | Enabled | `AGENTS.md` | `.agents/skills` | `$<skill>` or `/skills` | `.codex/config.toml` (sandboxed edits run without asking; no `.env` protection; network off, downloads ask; trusted projects only) | `AGENTS.md` | `.codex/agents/*.toml` | `.codex/config.toml` | `.codex/hooks.json` Stop hook (trusted projects only) |

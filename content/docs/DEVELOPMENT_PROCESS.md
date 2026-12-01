@@ -34,7 +34,7 @@ Deploy skills act only on explicit request and only after the readiness check in
 
 - Create or update a task file from `tasks/task-template.md`.
 - Break work into independently verifiable steps.
-- For multi-step or ambiguous work, use the planning-and-task-breakdown skill; the task list target and tracker mapping are defined in `docs/TASK_BREAKDOWN.md`.
+- For multi-step or ambiguous work, use the planning-and-task-breakdown skill if it is installed; the task list target and tracker mapping are defined in `docs/TASK_BREAKDOWN.md`. If it is not installed, break the work down in the task file. Don't stop to install it without asking.
 - Record expected tests and documentation changes.
 - Decide whether the task has architectural impact.
 - To re-run or upgrade the agent setup itself, use the `refract` skill.
@@ -95,7 +95,7 @@ Deployments follow `docs/DEPLOYMENT.md`. Deploy-affecting changes name an artifa
 
 - Ensure acceptance criteria are met.
 - Ensure new or superseding ADRs are indexed and linked.
-- Confirm generated configuration still validates.
+- If agent configuration, skills, or ADRs changed, run the `process-check` skill again.
 - Provide a concise summary of changes, validation, and remaining risks.
 - Before tagging a release that touches security-relevant surfaces, run the scoped release-gate audit described in `docs/SECURITY_AUDIT.md`.
 - For a version bump or release, follow `docs/RELEASING.md` with the `semantic-versioning` skill; obtain explicit confirmation before creating the release commit or tag.

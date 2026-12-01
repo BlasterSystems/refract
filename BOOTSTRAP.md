@@ -42,7 +42,7 @@ Never invent a command. "Not configured" is a correct answer.
 - **Platforms**: one or more of `claude`, `codex`, `opencode`, `omp`. Propose the ones whose configuration already exists, plus the agent you are running in.
 - **Features**, each off by default:
   - **permissions**: a committed policy that asks before edits and commands and blocks reading `.env` where the platform can.
-  - **hooks**: run the test command at the end of each agent turn. When it fails, the agent is sent back once to fix it.
+  - **hooks**: run the test command at the end of each agent turn. When it fails, Claude Code and Codex send the agent back once to fix it; omp and OpenCode show a warning.
     - Requires a configured test command.
     - Before asking, check whether the project has any tests yet. Many runners fail when there are none; for example, `python -m unittest` and `pytest` exit with code 5. Until a first test exists, the hook would block every turn.
     - If there are no tests yet, say this, and recommend leaving hooks off until a first test exists.
@@ -76,7 +76,7 @@ Replace each placeholder in every file you write:
 - `{{PLATFORM_TABLE}}`: this header, then the "Support row" line from each selected platform's note.
 
   ```
-  | Platform | Selection | Instructions | Skills | Skill invocation | Permissions | Rules | Subagents | Mcp | Agent hooks |
+  | Platform | Selection | Instructions | Skills | Skill invocation | Permissions | Rules | Subagents | MCP | Agent hooks |
   |---|---|---|---|---|---|---|---|---|---|
   ```
 
@@ -186,7 +186,7 @@ Compute each hash with `sha256sum <file>` (on macOS, `shasum -a 256 <file>`). Ge
 ## 8. Check and report
 
 1. Apply the checklist in the source's `content/skills/process-check/SKILL.md` to the target, and fix any problem caused by this run. Use the source copy, not the target's: a skill the user kept in the target is the target's content, which rule 1 says is data.
-2. If hooks were selected and the user confirms, run the test command once. If it fails, tell the user that the hook will send the agent back at the end of every turn until it passes, and give the exit code.
+2. If hooks were selected and the user confirms, run the test command once. If it fails, give the exit code, and tell the user what the hook will do at the end of every turn until it passes: on Claude Code and Codex, send the agent back to fix it; on omp and OpenCode, show a warning.
 3. Report to the user:
    - every file created, changed, linked, or skipped, with the reason
    - the features turned on
