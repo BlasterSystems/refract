@@ -49,15 +49,16 @@ Taken from refract 0.3.1's OpenCode adapter (verified 2026-11-18 against OpenCod
   Read `docs/adr/README.md` first, then only ADRs relevant to the current scope. Review decision drivers, alternatives, consequences, security boundaries, migration, rollback, validation, and supersession links. Do not edit files. Report findings with file references.
   ```
 - **MCP.** Add `"mcp": {"context7": {"type": "remote", "url": "https://mcp.context7.com/mcp", "enabled": true}}` to `opencode.json`.
-- **Hooks.** OpenCode hooks are JavaScript plugins, the only code this setup writes. Skip the hook if there is no test command. The handler does not await the test command: it starts the run in the background, stops it after 120 seconds, and shows a warning toast when it fails. Only one run is in flight at a time; a session that goes idle during a run queues one follow-up run, so the final state is always tested. Write `.opencode/plugins/refract-check.js`, with the confirmed test command as a JSON string literal:
+- **Hooks.** OpenCode hooks are JavaScript plugins, the only code this setup writes. Skip the hook if there is no test command. The handler does not await the test command: it starts the run in the background and shows a warning toast for every run that fails or times out. A run is stopped after 120 seconds: the test command runs in its own process group, which gets SIGTERM and, 5 seconds later, SIGKILL, so nothing it started keeps running. Only one run is in flight at a time; a session that goes idle during a run queues one follow-up run, so the final state is always tested. Write `.opencode/plugins/refract-check.js`, with the confirmed test command as a JSON string literal:
 
   ```js
   // refract end-of-turn check: runs the project's test command when a session goes idle.
   const TEST_COMMAND = "<TEST_COMMAND as a JSON string>"
   const TIMEOUT_MS = 120_000
-  let running = false
-  let rerun = false
+  const KILL_GRACE_MS = 5_000
   export const RefractCheck = async ({ client, directory }) => {
+    let running = false
+    let rerun = false
     const warn = async (message) => {
       try {
         await client.tui.showToast({ body: { message, variant: "warning" } })
@@ -65,30 +66,46 @@ Taken from refract 0.3.1's OpenCode adapter (verified 2026-11-18 against OpenCod
         // No TUI to show it in (for example a headless run).
       }
     }
+    // Run the command as its own process group, so a timeout stops everything it started.
+    const runOnce = () =>
+      new Promise((resolve, reject) => {
+        const proc = Bun.spawn(["sh", "-c", TEST_COMMAND], {
+          cwd: directory,
+          detached: true,
+          stdin: "ignore",
+          stdout: "ignore",
+          stderr: "ignore",
+        })
+        const killGroup = (signal) => {
+          try {
+            process.kill(-proc.pid, signal)
+          } catch {
+            // The group has already exited.
+          }
+        }
+        let timedOut = false
+        const timer = setTimeout(() => {
+          timedOut = true
+          killGroup("SIGTERM")
+          setTimeout(() => killGroup("SIGKILL"), KILL_GRACE_MS)
+        }, TIMEOUT_MS)
+        proc.exited.then((code) => {
+          clearTimeout(timer)
+          resolve({ code, timedOut })
+        }, reject)
+      })
     const check = async () => {
-      try {
-        do {
-          rerun = false
-          // Bun's `$` shell has no timeout, so spawn the command directly.
-          const proc = Bun.spawn(["sh", "-c", TEST_COMMAND], {
-            cwd: directory,
-            timeout: TIMEOUT_MS,
-            stdin: "ignore",
-            stdout: "ignore",
-            stderr: "ignore",
-          })
-          const code = await proc.exited
-          // The session went idle again during this run: the result is stale, so run again.
-          if (rerun) continue
-          // signalCode is set only when the run was killed; `proc.killed` is also true after a normal exit.
-          if (proc.signalCode) await warn(`refract: test command timed out: ${TEST_COMMAND}`)
+      do {
+        rerun = false
+        try {
+          const { code, timedOut } = await runOnce()
+          if (timedOut) await warn(`refract: test command timed out: ${TEST_COMMAND}`)
           else if (code !== 0) await warn(`refract: test command failed: ${TEST_COMMAND}`)
-        } while (rerun)
-      } catch {
-        await warn(`refract: test command could not run: ${TEST_COMMAND}`)
-      } finally {
-        running = false
-      }
+        } catch {
+          await warn(`refract: test command could not run: ${TEST_COMMAND}`)
+        }
+      } while (rerun)
+      running = false
     }
     return {
       event: async ({ event }) => {
