@@ -6,7 +6,7 @@ In update mode, apply every section that applies, oldest first; `BOOTSTRAP.md` (
 
 Every release that withdraws or renames something adds a section here. A release with nothing to migrate has no section.
 
-## Unreleased
+## 0.5.0
 
 - **OpenCode, permissions off.** Releases up to 0.4.1 wrote `"permission": {"edit": "ask", "bash": "ask"}` to `opencode.json` even when permissions were not selected. If OpenCode stays selected with permissions off in this run, and `permission.edit` and `permission.bash` both still hold `"ask"`, propose removing those two keys, and `permission` if it is then empty. Tell the user this turns off OpenCode's ask-before-edit and ask-before-shell prompts for the default agent, and that selecting the permissions feature keeps them. The `plan` agent keeps `edit: deny` and gains `bash: ask` through the normal merge.
 - **Claude Code and Codex hook command.** The Stop hook now runs the test command in a subshell, `( <TEST_COMMAND> )`. If `.claude/settings.json` or `.codex/hooks.json` has a Stop hook whose command is exactly refract's 0.4.x command for the recorded test command, propose replacing it with this release's command.
