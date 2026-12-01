@@ -135,13 +135,17 @@ Every project ends up with refract's own version of every file refract installs,
      In the first two cases, act only where the value is still exactly what refract wrote for the recorded facts. A value the user changed stays; report it.
 4. **A refract file from a previous run whose hash still matches `.refract.md`:** the user hasn't edited it. Replace it with this release's version (diff shown in the plan).
 5. **A refract file from a previous run whose hash no longer matches, or that is recorded as `kept`:** the user edited it after setup. Never replace it. Bring this release's changes in with a three-way merge where you can:
-   1. **Base.** The base release is the one the row names (`kept (base <release>)`), or else the recorded release. Clone the source at that release into a second temporary folder outside the target; if `.refract.md` records that release's commit SHA, check it as the `refract` skill does. Render this file from it with the recorded facts, as that release's own `BOOTSTRAP.md` step 5 describes. If `.refract.md` records a hash for the file, the base must have that hash; if it doesn't, the base is wrong: skip the merge. A `kept` row has no hash, so say that its base is unverified.
+   1. **Base.** The base release is the one the row names (`kept (base <release> <sha>)`), or else the recorded release. A plain `kept` row from legacy mode has no base: skip to the suggestion in 3. Clone the source at that release into a second temporary folder outside the target; if `.refract.md` records that release's commit SHA, check it as the `refract` skill does. Render this file from it with the recorded facts, as that release's own `BOOTSTRAP.md` step 5 describes. If `.refract.md` records a hash for the file, the base must have that hash; if it doesn't, the base is wrong: skip the merge. A `kept` row has no hash, so say that its base is unverified.
    2. **Nothing to bring in.** If this release's version is identical to the base, keep the file as it is.
    3. **Merge.** Otherwise convert all three files to LF line endings in the temporary folder (a Windows checkout may hold CRLF), and run `git merge-file -p <the target's file> <base> <this release's version> > <merged>`. Exit code 0 means no conflicts: propose the merged file as a diff against the target's file, with the target's original line endings. Any conflict, or no base: keep the file, and show this release's changes (base to new version) in the report as a suggestion only.
 
-   Record it as `kept` either way: it still holds the user's edits, so the next update merges again. Name the base the next update must use: `kept (base <this release>)` after an approved merge, or nothing to bring in; otherwise keep the old base, so changes the user hasn't taken yet are offered again.
+   Record it as `kept` either way: it still holds the user's edits, so the next update merges again. Name the base the next update must use, with its commit SHA, so that clone can be checked too:
+   - after an approved merge, or with nothing to bring in: `kept (base <this release> <its SHA>)`;
+   - otherwise: `kept (base <the release used as base in this run> <its SHA>)`, even when the row had no base before, so the changes the user hasn't taken yet are offered again.
 
-   **Legacy mode** has no base to rebuild: 0.3.x files were rendered by a program. Handle an edited 0.3.x file like case 6 (set it aside, write this release's version, and summarize the rules that no longer reach the agent), each with its own approved diff. A file the user turns down stays as it is, recorded as `kept`.
+   In step 1's SHA check for a base clone, use the SHA in the row when there is one.
+
+   **Legacy mode** has no base to rebuild: 0.3.x files were rendered by a program. Handle an edited 0.3.x file like case 6 (set it aside, write this release's version, and summarize the rules that no longer reach the agent), each with its own approved diff. A file the user turns down stays as it is, recorded as plain `kept` with no base: a 0.3.x release has no `BOOTSTRAP.md` to rebuild a base from, so later updates show their changes to it as a suggestion only. Seed files the CLI marked as user-editable are recorded as `kept` too (step 1), so they are never set aside without the user asking; say so in the report.
 6. **Any other existing file**, for example `AGENTS.md`, docs, the ADR index or template, the task template, or a skill with the same name as a refract skill:
    - **Set it aside.** Move it to `.refract/deprecated/<YYYY-MM-DD>/<original path>`, keeping its name; for a skill, move the whole skill folder. Use `git mv` when the file is tracked, so history follows it. If that dated folder already exists from an earlier run today, add `-2`, `-3`, and so on.
    - **Write refract's version** at the original path.
@@ -216,7 +220,7 @@ The `How` column takes one of these values:
 | `merged` | refract added to a file it doesn't own, such as `@AGENTS.md` in `CLAUDE.md` | empty |
 | `matched` | an existing file whose content was already identical to refract's version | SHA-256 |
 | `skipped` | an existing file the user chose to keep instead of refract's version, or an ADR at a path refract doesn't use | empty |
-| `kept` | a file refract wrote that the user later edited, and chose to keep; written `kept (base <release>)` to name the release whose version the user's edits started from (step 6, case 5) | empty |
+| `kept` | a file refract wrote that the user later edited, and chose to keep; written `kept (base <release> <sha>)` to name the release, and its commit, whose version the user's edits started from (step 6, case 5); plain `kept` when there is none | empty |
 
 Compute each hash with line endings normalized, so a checkout that converts LF to CRLF (Git for Windows does by default) doesn't make every file look edited:
 
