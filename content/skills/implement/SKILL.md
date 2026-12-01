@@ -5,7 +5,7 @@ description: Implement one ticket or task end to end - task file, readiness gate
 
 # Implement a Ticket
 
-Implement the requested ticket or task following `docs/DEVELOPMENT_PROCESS.md`. This skill is the executable form of that process for one unit of work. When they disagree, the process document wins, unless it predates the skill workflow (no "Skill workflow" section); then follow this skill and point the user to the newer process seed.
+Implement the requested ticket or task following `docs/DEVELOPMENT_PROCESS.md`. This skill is the executable form of that process for one unit of work. When they disagree, the process document wins, unless it predates the skill workflow (no "Skill workflow" section); then follow this skill and suggest the user update the process document with the `refract` skill.
 
 ## Phase 0: Resolve the work item
 

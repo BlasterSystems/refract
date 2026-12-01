@@ -9,9 +9,9 @@ Run only when the user explicitly asks to deploy to development. Pushing a tag s
 
 ## Steps
 
-1. **Readiness gate.** Apply the readiness check stated at the top of `docs/DEPLOYMENT.md`. If it fails, stop and help the user complete `docs/DEPLOYMENT.md`; never guess a missing value.
+1. **Readiness gate.** Read the deployment policy from the default branch: fetch the configured remote and use `git show <remote>/<default>:docs/DEPLOYMENT.md`. If the working tree's copy differs, show the diff and use the working-tree copy only on the user's explicit yes, because a feature branch can change the remote, gates, and probe commands. Apply the readiness check stated at the top of the copy you use. If it fails, stop and help the user complete `docs/DEPLOYMENT.md`; never guess a missing value.
 2. **Pin the source.** Confirm the working tree is clean and record the exact commit SHA to deploy. The commit must already be pushed to the remote named in `docs/DEPLOYMENT.md` (default `origin`).
-3. **Run every pre-deploy gate** listed in `docs/DEPLOYMENT.md`. Stop on any failure.
+3. **Run every pre-deploy gate** listed in that copy of `docs/DEPLOYMENT.md`. Show the exact commands first. Stop on any failure.
 4. **Compute the tag.** Fetch tags from the configured remote. Use the current date in UTC for `{YYMMDD}`. Among existing tags for that date and environment, compare `{N}` numerically (not as text) and add one, starting at 1. Validate the final name against the configured tag regex and refuse anything that does not match.
 5. **Confirm with the user**: tag name, commit SHA, branch, and the pipeline it triggers. Proceed only on an explicit yes.
 6. **Create and push** the tag on the pinned SHA: `git tag <tag> <sha>`, then push that tag to the configured remote. If either step fails (for example the tag already exists), stop and report it; never move or delete an existing tag.

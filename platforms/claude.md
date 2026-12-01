@@ -19,7 +19,7 @@ Checked against code.claude.com/docs/en/memory.md and skills.md on 2026-11-19. T
 
 All of these go in `.claude/settings.json`. Merge into an existing file through a JSON serializer and show the diff. Never rewrite a file by hand, and never drop keys you did not add.
 
-- **Permissions.** `"permissions": {"deny": ["Read(./.env)", "Read(./.env.*)"]}`.
+- **Permissions.** `"permissions": {"deny": ["Read(.env)", "Read(.env.*)"]}`. A bare file name follows gitignore rules and matches at any depth under the project, so nested `.env` files are covered too; `./.env` would match only the root one (code.claude.com/docs/en/permissions, checked 2026-12-01).
 - **Hooks.** A `Stop` hook that blocks once when the configured test command fails. Skip it if there is no test command. Put the shell command below into a JSON string with a serializer, because the test command may contain quotes:
 
   ```json
@@ -49,4 +49,4 @@ All of these go in `.claude/settings.json`. Merge into an existing file through 
 
 ## Support row
 
-| Claude Code | Enabled | `AGENTS.md` (native, or `@AGENTS.md` in `CLAUDE.md`) | `.claude/skills` → `.agents/skills` | `/<skill>` | `.claude/settings.json` | `AGENTS.md` | `.claude/agents/*.md` | `.mcp.json` | `.claude/settings.json` Stop hook |
+| Claude Code | Enabled | `AGENTS.md` (native, or `@AGENTS.md` in `CLAUDE.md`) | `.claude/skills` → `.agents/skills` | `/<skill>` | `.claude/settings.json` (reads of `.env` files denied at any depth) | `AGENTS.md` | `.claude/agents/*.md` | `.mcp.json` | `.claude/settings.json` Stop hook |
