@@ -9,7 +9,7 @@ Refract is pre-1.0. Only the latest tagged release and `main` receive security f
 | Version | Supported |
 |---|---|
 | latest tag | Yes |
-| older 0.4.x tags | No; re-run the setup from the latest tag |
+| older 0.4.x and 0.5.x tags | No; upgrade with the README's upgrade prompt or the `refract` skill |
 | 0.3.x and earlier (the Python CLI) | No; the CLI is discontinued |
 
 ## Reporting a vulnerability

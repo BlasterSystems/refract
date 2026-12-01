@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-01
+
+Upgrade from 0.4.x with the README's upgrade prompt or the `refract` skill; projects set up by the 0.3.x CLI upgrade in legacy mode. `MIGRATIONS.md` lists what the upgrade changes beyond refract's own files.
+
 ### Security
 
 - The `refract` skill no longer follows whatever source and release `.refract.md` names. It uses the canonical repository and asks before using a different recorded source. It asks before a release older than the one that installed it or a bare commit SHA, requires a SHA to be in the canonical history, and stops if a recorded tag now points at a different commit. `.refract.md` records the commit SHA next to the tag. This covers an edited `.refract.md`; a change to the skill itself still needs code review.
