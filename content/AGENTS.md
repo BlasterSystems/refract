@@ -8,6 +8,7 @@
 - Build: `{{BUILD_COMMAND}}`
 - Test: `{{TEST_COMMAND}}`
 - Run: `{{RUN_COMMAND}}`
+- Default branch: `{{DEFAULT_BRANCH}}`. Skills and docs that say "the default branch" mean this one.
 - Task convention: {{TICKET_POLICY}}
 
 Treat values marked “Not configured” or “Not detected” as unknown. Inspect project-owned configuration or ask the user instead of inventing an answer.

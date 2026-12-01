@@ -13,7 +13,7 @@ description: Commit the current work on a feature branch with a conventional com
 4. **Validate**: the `process-check` skill and the configured test command. Tell the user before committing anything that fails.
 
 Reusing checks: when the calling workflow (for example `implement`) ran `security-check`, `process-check`, and the test command after its last change to any file, you may reuse those results in steps 3 and 4 instead of running them again. Any change since then, including a fix for a review finding, means running them again; the branch document written in step 5 is the only exception. Say in the report which results you reused.
-5. **Update the branch document** at `docs/branches/<branch-name>.md` (see `docs/branches/README.md`): update the affected sections and add one changelog entry, newest first. It is a living business document, not a git log.
+5. **Update the branch document** at `docs/branches/<branch-name>.md`, with each `/` in the branch name replaced by `-` (see `docs/branches/README.md`): update the affected sections and add one changelog entry, newest first. It is a living business document, not a git log.
 6. **Stage explicitly**, file by file.
 7. **Write the message** from the staged diff: `type(scope): summary`, with types such as `feat`, `fix`, `refactor`, `docs`, `test`, `chore`. Reference the ticket key when the project uses one, and add any attribution the project's rules require.
 8. **Commit.**
