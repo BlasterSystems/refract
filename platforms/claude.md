@@ -26,25 +26,10 @@ All of these go in `.claude/settings.json`. Merge into an existing file through 
   {"hooks": {"Stop": [{"hooks": [{"type": "command", "timeout": 120, "command": "<COMMAND>"}]}]}}
   ```
 
-  where `<COMMAND>` is:
-
-  ```sh
-  input=$(cat); case "$input" in *'"stop_hook_active":true'*|*'"stop_hook_active": true'*) exit 0;; esac; cd "${CLAUDE_PROJECT_DIR:-$PWD}" && ( <TEST_COMMAND> ) >/dev/null 2>&1 && exit 0; printf '%s\n' '{"decision":"block","reason":"The configured test command failed. Run it, fix the failures, then finish."}'
-  ```
+  where `<COMMAND>` is `platforms/claude/stop-hook.sh` from the source, filled as in `BOOTSTRAP.md` step 5, without its final newline.
 
   The `stop_hook_active` check stops an endless fix loop: on a turn a hook already continued, it lets Claude stop. The parentheses run the test command in a subshell, so an `exit` inside it cannot end the hook early, and the redirect silences every command in it, not only the last one.
-- **Subagents.** `.claude/agents/architecture-reviewer.md`:
-
-  ```markdown
-  ---
-  name: architecture-reviewer
-  description: Read-only reviewer for architecture impact, ADR quality, and cross-component risks.
-  tools: Read, Grep, Glob
-  model: inherit
-  ---
-
-  Review architecture-related changes without editing files. Read `docs/adr/README.md` first, then only relevant ADRs. Check decision drivers, alternatives, consequences, security boundaries, migration, rollback, validation, and supersession links. Report findings with file references.
-  ```
+- **Subagents.** Write `.claude/agents/architecture-reviewer.md` from `platforms/claude/architecture-reviewer.md`.
 - **MCP.** `.mcp.json`: `{"mcpServers": {"context7": {"type": "http", "url": "https://mcp.context7.com/mcp"}}}`.
 
 ## Support row

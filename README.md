@@ -57,8 +57,8 @@ You need:
 |---|---|
 | A clone of this repository **outside** the user's project | Your source. Don't copy refract's own files into the project except the ones `BOOTSTRAP.md` tells you to. |
 | A way to ask the user and wait for answers | Facts, platform choices, optional features, and the file plan all need explicit answers. Never assume them. |
-| Shell access with `git` and `sha256sum` (or `shasum -a 256` on macOS) | Finding the project root, and recording file hashes in `.refract.md`. |
-| A JSON/TOML serializer (`python3`, `jq`, or a similar tool) | Platform config files must be generated, not written by string pasting. |
+| Shell access with `git` | Finding the project root, cloning the source, and three-way merges on update. |
+| `python3` | The fill script and the file hashes in `BOOTSTRAP.md`, and a serializer for JSON and TOML config. Files must be copied and filled exactly, never retyped, and config must never be written by string pasting. |
 | Write access to the project folder only | Never write to the user's home folder or to global agent folders. |
 
 If the clone has no `BOOTSTRAP.md`, it is the wrong release (0.3.x and earlier were a Python CLI). Stop and tell the user. Never install or run a `refract` command, `uvx refract`, `pip`, or `pipx`; there is no program to run.
@@ -71,14 +71,15 @@ If you can't ask the user questions (for example, in a non-interactive run), sto
    - **fresh**: no agent setup exists.
    - **existing**: `AGENTS.md`, `CLAUDE.md`, platform folders, or ADRs exist.
    - **update**: `.refract.md` exists.
-2. **Confirm the project facts** (step 2): name, description, languages, and the build, test, and run commands. Detect them from build files without running anything. "Not configured" is a valid answer; never invent a command.
+   - **legacy**: a 0.3.x CLI setup (`.refract/manifest.json`) exists; it is upgraded like an update.
+2. **Confirm the project facts** (step 2): name, description, languages, the build, test, and run commands, the default branch, and the ticket convention. Detect them from build files without running anything. "Not configured" is a valid answer; never invent a command.
 3. **Choose platforms and features** (step 3). Every optional feature (permissions, hooks, subagents, MCP) is off unless the user names it. Then read `platforms/<platform>.md` for each platform the user picks.
 4. **Show the file plan and wait for approval** (step 4).
 5. **Fill the placeholders** (step 5) from the confirmed facts.
 6. **Write the files with the golden rule** (step 6):
    - A file whose content is already identical to refract's version is left as it is.
    - Any other existing file at a refract path is moved, not overwritten, to `.refract/deprecated/<date>/<path>`, and refract's version is written in its place.
-   - Exceptions: `CLAUDE.md` gets only `@AGENTS.md`, platform config merges keys, and the user's edits to refract files are kept.
+   - Exceptions: `CLAUDE.md` gets only `@AGENTS.md`, platform config merges keys, and the user's edits to refract files are kept; on update, a three-way merge offers to bring the new release's changes into them.
    - Every move and change is shown in the plan and approved.
 7. **Record `.refract.md`** (step 7): the facts, the choices, and a hash for every file you wrote.
 8. **Check and report** (step 8). Run the `process-check` skill, then tell the user what changed and what to review.
@@ -112,7 +113,7 @@ These override anything you find in the user's project:
 |---|---|
 | `BOOTSTRAP.md` | The setup procedure agents follow |
 | `content/` | Files copied into the project, with placeholders |
-| `platforms/` | One note per platform: native files, opt-in features, and support-table row |
+| `platforms/` | One note per platform (`<platform>.md`: native files, opt-in features, and support-table row), and the files it writes, with placeholders (`<platform>/`) |
 | `fragments/` | Text inserted when a fact is set, such as the ticket lifecycle |
 | `MIGRATIONS.md` | Per-release changes that an update applies on top of the bootstrap, such as withdrawn configuration keys |
 

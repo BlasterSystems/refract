@@ -14,4 +14,16 @@ Every release that withdraws or renames something adds a section here. A release
 - **Claude Code `.env` deny rules.** Releases up to 0.4.1 wrote `Read(./.env)` and `Read(./.env.*)` to `permissions.deny` in `.claude/settings.json`. This release writes `Read(.env)` and `Read(.env.*)` instead, which also match nested `.env` files.
   - Permissions stay on: the merge adds the new entries; then propose removing the two old ones, which the new ones cover.
   - Permissions or Claude Code turned off in this run: propose removing the two old entries too, as refract's values for that feature.
+- **New facts.** Confirm two facts that older records lack: the default branch and the issue tracker (`BOOTSTRAP.md` step 2). `AGENTS.md` gains a "Default branch" line; it arrives through step 6, as a replacement or, for an edited file, a three-way merge.
 - **`.refract.md`.** Add the `Format: 1` line, and the commit SHA after the release tag.
+
+## From 0.3.x (the Python CLI)
+
+Legacy mode (`BOOTSTRAP.md` step 1) applies this section once, before the sections above. The record built from `.refract/manifest.json` already makes every file the CLI wrote either a refract file to update or a withdrawn file to set aside. What the record cannot show:
+
+- **Hook entries that call the CLI.** In `.claude/settings.json` and `.codex/hooks.json`, a `Stop` hook whose command mentions `.refract/bin/agent-check` can no longer run anything useful. Propose removing that entry; if hooks stay on, this release's hook takes its place.
+- **The git hook launcher.** `setup-hooks.sh` installed a launcher at `$(git rev-parse --git-path hooks)/pre-commit`, marked by the line `# refract pinned pre-commit launcher`. If that file holds the marker, show it and propose deleting it. It is untracked, inside `.git`, so it can't be set aside with `git mv`. A `pre-commit` without the marker is the user's: leave it.
+- **`core.hooksPath`.** If `git config --get core.hooksPath` is `.githooks`, propose `git config --unset core.hooksPath`; otherwise leave it.
+- **CLI state.** Propose setting aside `.refract/manifest.json`, which the manifest doesn't list itself, once `.refract.md` is written.
+- **Facts from `.refract/config.json`.** Map `project.name`, `project.description`, `project.languages` and `components` (joined with commas), `commands.build`, `commands.test`, `commands.run` (`null` becomes `Not configured`), and `ticket_prefix`. Platforms and features come from `features.effective_by_platform`. The user confirms each, as in any update.
+- **Pi.** Refract dropped Pi support in 0.4.0. If the config lists `pi`, tell the user; Pi gets nothing from this release.
