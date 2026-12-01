@@ -45,7 +45,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - **An `adversarial-reviewer` subagent** for the `quality-review` step, offered with the subagents feature on every platform. It can run tests where the platform asks first (Claude Code, OpenCode). On Codex its sandbox is read-only, so it can't run tests that write files. On omp, whose subagents run without approvals, it only reads.
 - **`deploy-dev`, `deploy-prd`, and `hotfix` are user-only on Claude Code and omp** (`disable-model-invocation: true`). Checked: omp hides such skills from the model; OpenCode 1.19.5 still loads them and ignores the mark. Codex is unchecked. `hotfix` asks the user to start the deploy skills.
-- **Repository checks in CI** (`.github/workflows/checks.yml`). `checks/lint.py` checks that:
+- **Repository checks in CI** (`.github/workflows/checks.yml`, GitHub-owned actions only, pinned by SHA). `checks/lint.py` checks that:
   - the README pins match the newest release, and skill names match their folders;
   - every placeholder is defined, every platform file is referenced, and the portable core stays neutral;
   - the bootstrap's own fill script renders every file, and the filled Stop hooks block and pass correctly.
