@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The omp `agent_end` hook no longer trips omp's 30-second extension-handler timeout when the configured test command runs longer. It starts the test command in the background and warns about every run that fails or times out. Only one run is in flight at a time; a turn that ends during a run queues one follow-up run, so the final state is always tested. Without a UI the hook does nothing.
+- The OpenCode `session.idle` hook has the same protection. It no longer awaits the test command in the event handler and keeps one run in flight with one queued follow-up. It reports failures as a warning toast instead of `console.error`. It had no timeout; a run now stops after 120 seconds. The test command runs in its own process group, which gets SIGTERM and then SIGKILL, so a test runner it started, or one that ignores SIGTERM, cannot outlive the timeout. A crash is reported as a failure, not a timeout, and the run state is per plugin instance.
+
 ## [0.4.1] - 2026-11-20
 
 ### Fixed
