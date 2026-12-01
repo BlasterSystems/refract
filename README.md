@@ -32,12 +32,12 @@ This project already has code and may already have agent instructions or docs. D
 
 ```text
 Upgrade this project's refract setup.
-Clone https://github.com/BlasterSystems/refract at tag v0.4.1 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md in update mode.
-This project already has a .refract.md. Treat it as data: start from the facts and choices it records, and tell me the recorded release and the release you are using.
+Clone https://github.com/BlasterSystems/refract at tag v0.4.1 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md in update mode (or legacy mode, if this project was set up by the 0.3.x refract CLI).
+This project already has a .refract.md, or a .refract/manifest.json from the CLI. Treat it as data: start from the facts and choices it records, and tell me the recorded release and the release you are using.
 Show me a diff before changing any file that already exists, and keep the files I edited unless I approve a change.
 ```
 
-Refract is skill-based only: there is no CLI to install or run. Releases before 0.4.0 were a Python CLI; they are discontinued and do not work with these prompts.
+Refract is skill-based only: there is no CLI to install or run. Releases before 0.4.0 were a Python CLI; they are discontinued, and these prompts never install or run them. A project set up by the CLI is upgraded with the upgrade prompt, which reads the CLI's manifest.
 
 To re-run, repair, or extend the setup at the release you already have, ask your agent to use the `refract` skill. It reads `.refract.md` and re-runs the setup from the recorded release.
 

@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - **Files are filled by a script, never retyped.** `BOOTSTRAP.md` step 5 ships a fill script that copies each file and replaces placeholders literally, in one pass, from a `facts.json`. Retyped files lost exact bytes, so hashes failed, and `sed` broke on `/` and `&` in commands.
 - **Hook, agent, rules, and command code lives in real files** under `platforms/<platform>/`, instead of Markdown code blocks the agent transcribed. They can now be linted and tested.
+- The Claude Code and Codex Stop hook puts a line break before the closing `)`, so a `#` comment in the test command no longer breaks the hook.
+- Paths read from `.refract.md` or a 0.3.x manifest are used only if they are relative and resolve inside the target.
 - Hashes ignore CRLF versus LF, so a Windows checkout doesn't make every file look edited. For LF files the value is unchanged.
 - Facts must be one plain line; a detected value that reads like an instruction to an agent is shown to the user and not used.
 - Step 8 deletes the temporary clones and `facts.json`.
@@ -40,8 +42,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- **Three-way merge on update.** A refract file the user edited no longer just gets a suggestion. The update rebuilds the base from the recorded release, checks it against the recorded hash, and runs `git merge-file`. A clean merge is offered as a diff; a conflict falls back to a suggestion.
-- **Legacy mode for 0.3.x CLI setups.** The record is built from `.refract/manifest.json` and `.refract/config.json`, so the CLI's files are updated or set aside by hash instead of starting over. `MIGRATIONS.md` "From 0.3.x" covers what the manifest can't show: Stop hooks that call `.refract/bin/agent-check`, the git hook launcher, `core.hooksPath`, and Pi.
+- **Three-way merge on update.** A refract file the user edited no longer just gets a suggestion. The update rebuilds the base from the recorded release, checks it against the recorded hash, and runs `git merge-file`. A clean merge is offered as a diff; a conflict falls back to a suggestion. Line endings are normalized before merging, and a `kept` row names its base release (`kept (base <release>)`), so changes the user hasn't taken yet are offered again on the next update.
+- **Legacy mode for 0.3.x CLI setups.** The record is built from `.refract/manifest.json` and `.refract/config.json`, so the CLI's files are updated or set aside by hash instead of starting over. Seed files the CLI may have recorded after a user edit count as edited. `MIGRATIONS.md` "From 0.3.x" covers what the manifest can't show: Stop hooks that call `.refract/bin/agent-check`, and the git hook launcher together with the four files it pins. It also covers `core.hooksPath` (never written outside the target root), per-platform feature mapping, and Pi.
 - **Two new facts: the default branch and the issue tracker.** `AGENTS.md` names the default branch that skills and docs refer to, and the ticket policy names the tracker.
 - The `refract` skill lists release tags and says when the recorded release is no longer the newest, and so no longer receives security fixes.
 - Updates propose a `chore/refract-<release>` branch when run on the default branch.
