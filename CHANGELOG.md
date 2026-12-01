@@ -4,10 +4,28 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- The `refract` skill no longer follows whatever source and release `.refract.md` names. It uses the canonical repository and asks before using a different recorded source. It asks before a release older than the one that installed it or a bare commit SHA, requires a SHA to be in the canonical history, and stops if a recorded tag now points at a different commit. `.refract.md` records the commit SHA next to the tag. This covers an edited `.refract.md`; a change to the skill itself still needs code review.
+- `BOOTSTRAP.md` step 8 applies `process-check` from the source, not from the target, where a kept same-name skill is the target's content.
+
 ### Fixed
 
 - The omp `agent_end` hook no longer trips omp's 30-second extension-handler timeout when the configured test command runs longer. It starts the test command in the background and warns about every run that fails or times out. Only one run is in flight at a time; a turn that ends during a run queues one follow-up run, so the final state is always tested. Without a UI the hook does nothing.
 - The OpenCode `session.idle` hook has the same protection. It no longer awaits the test command in the event handler and keeps one run in flight with one queued follow-up. It reports failures as a warning toast instead of `console.error`. It had no timeout; a run now stops after 120 seconds. The test command runs in its own process group, which gets SIGTERM and then SIGKILL, so a test runner it started, or one that ignores SIGTERM, cannot outlive the timeout. A crash is reported as a failure, not a timeout, and the run state is per plugin instance.
+- OpenCode setup no longer writes a project permission policy (`edit` and `bash` set to `ask`) when permissions are off. Those keys now come with the permissions feature; `MIGRATIONS.md` offers to remove them from existing installs. The `plan` agent used by the advisory commands gets its own `bash: ask`, so it still cannot run shell commands without asking.
+- The Claude Code and Codex Stop hook runs the test command in a subshell. Before, an `exit` in the test command ended the hook before it could block, and output from all but the last command leaked into the hook's output.
+- Platform configuration files and `CLAUDE.md` are always merged, even after the user edited them. Before, an edit made them `kept`, so later releases could never add or fix their keys. A value refract wrote is updated when a fact it was built from changes (such as the test command in a hook), instead of a second entry being added.
+- Claude Code: a `CLAUDE.local.md`, or a `CLAUDE.md` in a parent folder, no longer hides `AGENTS.md` without warning. The setup creates a project `CLAUDE.md` with `@AGENTS.md`, and `process-check` checks all three file names and parent folders.
+- `hotfix` runs `docs-check` and the independent adversarial review (`quality-review`) before its pull request, like every other change.
+- The `docs/DEPLOYMENT.md` readiness check ignores HTML comments, and its instruction comment no longer contains the markers the check looks for.
+
+### Added
+
+- Update mode handles what a release no longer writes: files a release withdraws, the files and merged entries of a platform the user turns off, and the keys of a feature the user turns off. Each removal is proposed as a set-aside or a diff; a declined removal is recorded as `kept`.
+- `MIGRATIONS.md`: per-release changes that an update applies on top of the bootstrap, such as withdrawn configuration keys and changed hook commands.
+- An upgrade prompt in the README quick start.
+- A `Format` line in `.refract.md`.
 
 ## [0.4.1] - 2026-11-20
 

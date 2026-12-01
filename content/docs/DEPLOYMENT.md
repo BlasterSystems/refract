@@ -2,9 +2,9 @@
 
 Status: UNCONFIGURED
 
-<!-- Fill in every section, replace every "Not configured" marker, then change the status line above to "Status: CONFIGURED". The readiness check (below) fails until both are done, and the deploy-dev and deploy-prd skills (which hotfix deploys through) refuse to merge, tag, or push while it fails. This file is project-owned: refract never overwrites your edits.
+<!-- Fill in every section and replace every unfilled marker, then set the status line above to the configured value. The deploy-dev and deploy-prd skills (which hotfix deploys through) refuse to merge, tag, or push until the readiness check passes. This file is project-owned: refract never overwrites your edits.
 
-Readiness check: this file contains exactly one line that reads "Status: CONFIGURED", and no section still contains the words "Not configured". -->
+Readiness check, ignoring HTML comments such as this one: the status line, which is the first non-empty line after the title, has the value CONFIGURED; and no section still holds the unfilled marker, which is the word "Not" followed by the word "configured" with that capitalization. -->
 
 ## Environments
 
