@@ -25,16 +25,21 @@ Taken from refract 0.3.1's OpenCode adapter (verified 2026-11-18 against OpenCod
   ```json
   {
     "$schema": "https://opencode.ai/config.json",
-    "permission": {"edit": "ask", "bash": "ask"},
-    "agent": {"plan": {"permission": {"edit": "deny"}}}
+    "agent": {"plan": {"permission": {"edit": "deny", "bash": "ask"}}}
   }
   ```
 
-  The agent-scoped deny keeps `plan` read-only. OpenCode applies the last matching rule, so the project-level `edit: ask` would otherwise override it.
+  These rules apply only to the `plan` agent that the advisory commands use (`agent: plan`). `edit: deny` keeps them read-only, and `bash: ask` stops them running shell commands without asking: without it, OpenCode 1.19.5 allows `plan` every shell command. They are not a project permission policy, so they are written whatever the user chose for permissions.
 
 ## Only when selected
 
-- **Permissions.** Add `"read": {"*": "allow", "*.env": "deny", "*.env.*": "deny"}` under `permission`. Tell the user that grep and shell commands can still read `.env`.
+- **Permissions.** Add this `permission` object to `opencode.json`. Tell the user that grep and shell commands can still read `.env`.
+
+  ```json
+  {"edit": "ask", "bash": "ask", "read": {"*": "allow", "*.env": "deny", "*.env.*": "deny"}}
+  ```
+
+  OpenCode applies the last matching rule, so the agent-scoped rules above must stay in place: they keep `plan` read-only over the project-level `edit: ask`.
 - **Subagents.** `.opencode/agents/architecture-reviewer.md`:
 
   ```markdown
@@ -123,4 +128,4 @@ Taken from refract 0.3.1's OpenCode adapter (verified 2026-11-18 against OpenCod
 
 ## Support row
 
-| OpenCode | Enabled | `AGENTS.md` | `.agents/skills` | `.opencode/commands/<skill>.md` | `opencode.json` permission (Read tool denied on `.env`; grep and shell can still read) | `AGENTS.md` | `.opencode/agents/*.md` | `opencode.json` mcp | `.opencode/plugins/refract-check.js` (session.idle) |
+| OpenCode | Enabled | `AGENTS.md` | `.agents/skills` | `.opencode/commands/<skill>.md` | `opencode.json` permission (edits and shell commands ask; Read tool denied on `.env`; grep and shell can still read) | `AGENTS.md` | `.opencode/agents/*.md` | `opencode.json` mcp | `.opencode/plugins/refract-check.js` (session.idle) |

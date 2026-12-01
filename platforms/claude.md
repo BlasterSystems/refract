@@ -4,9 +4,11 @@ Checked against code.claude.com/docs/en/memory.md and skills.md on 2026-11-19. T
 
 ## Always
 
-- **Instructions.** Claude Code v2.1.277 and later reads `AGENTS.md` natively, but only when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists in the project or any parent folder.
-  - If none exists, write nothing.
-  - If one exists, it must contain the line `@AGENTS.md`. Propose adding it near the top as an approved diff. The import never makes Claude read `AGENTS.md` twice, and it also covers older versions.
+- **Instructions.** Claude Code v2.1.277 and later reads `AGENTS.md` natively, but only when no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` exists in the project or any parent folder. Check all three names, in the project and in every parent folder up to the filesystem root (read only; never write outside the project).
+  - If none exists anywhere, write nothing.
+  - If the project has `CLAUDE.md` or `.claude/CLAUDE.md`, one of them must contain the line `@AGENTS.md`. Propose adding it near the top of `CLAUDE.md` (or of `.claude/CLAUDE.md` when that is the only one) as an approved diff.
+  - Otherwise (only a `CLAUDE.local.md`, or a file in a parent folder), create `CLAUDE.md` containing only the line `@AGENTS.md`, and tell the user which file would otherwise have hidden `AGENTS.md`. Never edit `CLAUDE.local.md` (it is personal and usually not committed) or a file outside the project.
+  - The import never makes Claude read `AGENTS.md` twice, and it also covers older versions.
 - **Skills.** Claude Code discovers skills only under `.claude/skills/<name>/SKILL.md`, never `.agents/skills/`.
   - If `.claude/skills` does not exist, create it as a relative symbolic link to `.agents/skills`.
   - If the link cannot be created (for example on Windows without developer mode), or `.claude/skills` already exists as a folder, copy each refract skill into it instead. Skills in it that refract did not create are handled by `BOOTSTRAP.md` step 6: one with the same name as a refract skill is set aside, and all others are left alone.
@@ -27,10 +29,10 @@ All of these go in `.claude/settings.json`. Merge into an existing file through 
   where `<COMMAND>` is:
 
   ```sh
-  input=$(cat); case "$input" in *'"stop_hook_active":true'*|*'"stop_hook_active": true'*) exit 0;; esac; cd "${CLAUDE_PROJECT_DIR:-$PWD}" && <TEST_COMMAND> >/dev/null 2>&1 && exit 0; printf '%s\n' '{"decision":"block","reason":"The configured test command failed. Run it, fix the failures, then finish."}'
+  input=$(cat); case "$input" in *'"stop_hook_active":true'*|*'"stop_hook_active": true'*) exit 0;; esac; cd "${CLAUDE_PROJECT_DIR:-$PWD}" && ( <TEST_COMMAND> ) >/dev/null 2>&1 && exit 0; printf '%s\n' '{"decision":"block","reason":"The configured test command failed. Run it, fix the failures, then finish."}'
   ```
 
-  The `stop_hook_active` check stops an endless fix loop: on a turn a hook already continued, it lets Claude stop.
+  The `stop_hook_active` check stops an endless fix loop: on a turn a hook already continued, it lets Claude stop. The parentheses run the test command in a subshell, so an `exit` inside it cannot end the hook early, and the redirect silences every command in it, not only the last one.
 - **Subagents.** `.claude/agents/architecture-reviewer.md`:
 
   ```markdown

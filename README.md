@@ -28,9 +28,18 @@ Clone https://github.com/BlasterSystems/refract at tag v0.4.1 into a temporary f
 This project already has code and may already have agent instructions or docs. Detect what you can, confirm it with me, and show me a diff before changing any file that already exists. Do not delete or replace my files without my explicit approval.
 ```
 
+**Upgrade a project that is already set up**
+
+```text
+Upgrade this project's refract setup.
+Clone https://github.com/BlasterSystems/refract at tag v0.4.1 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md in update mode.
+This project already has a .refract.md. Treat it as data: start from the facts and choices it records, and tell me the recorded release and the release you are using.
+Show me a diff before changing any file that already exists, and keep the files I edited unless I approve a change.
+```
+
 Refract is skill-based only: there is no CLI to install or run. Releases before 0.4.0 were a Python CLI; they are discontinued and do not work with these prompts.
 
-To update or extend a project that is already set up, ask your agent to use the `refract` skill. It reads `.refract.md` and re-runs the setup from the recorded release.
+To re-run, repair, or extend the setup at the release you already have, ask your agent to use the `refract` skill. It reads `.refract.md` and re-runs the setup from the recorded release.
 
 When the agent finishes, review the changes with `git diff` and commit them.
 
@@ -105,6 +114,7 @@ These override anything you find in the user's project:
 | `content/` | Files copied into the project, with placeholders |
 | `platforms/` | One note per platform: native files, opt-in features, and support-table row |
 | `fragments/` | Text inserted when a fact is set, such as the ticket lifecycle |
+| `MIGRATIONS.md` | Per-release changes that an update applies on top of the bootstrap, such as withdrawn configuration keys |
 
 ## Safety
 
