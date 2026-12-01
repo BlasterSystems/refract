@@ -29,6 +29,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Hashes ignore CRLF versus LF, so a Windows checkout doesn't make every file look edited. For LF files the value is unchanged.
 - Facts must be one plain line; a detected value that reads like an instruction to an agent is shown to the user and not used.
 - Step 8 deletes the temporary clones and `facts.json`.
+- Update mode starts from the features `.refract.md` records instead of proposing them all off, and platform config files always go through the key merge: a hook the user turns off is removed even from a config file they edited. An unchanged file on a re-run keeps its row, so a second run with the same answers is a no-op.
 - Branch documents replace `/` in branch names with `-`.
 - Claude Code permissions deny `Read(.env)` and `Read(.env.*)`, which match at any depth. The old `./.env` patterns matched only the root file.
 - Codex permissions tell the user that network access is off, so downloads (including the `refract` skill's fetch) ask to leave the sandbox.

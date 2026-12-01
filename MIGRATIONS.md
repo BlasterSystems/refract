@@ -2,7 +2,7 @@
 
 `BOOTSTRAP.md` describes the end state of a release. This file lists what an update must also do to reach it from an older release: changes that the golden rule (`BOOTSTRAP.md` step 6) cannot see, because a key was withdrawn, a value refract wrote changed, or a path moved.
 
-In update mode, apply every section that applies, oldest first; `BOOTSTRAP.md` ("Update mode: migration notes") says which. Rename `Unreleased` to the version before tagging a release. Each item is a separate change in the plan, with its diff shown and approved. "Refract's value" means the exact value an earlier release wrote, with the recorded facts filled in; a value the user changed is left alone and reported.
+In update mode, apply every section that applies, oldest first; `BOOTSTRAP.md` ("Update mode: migration notes") says which. Before tagging a release, rename `Unreleased` to the version, and pin the README's three quick-start prompts to the new tag: the upgrade prompt only works with a release whose `BOOTSTRAP.md` has these sections. Each item is a separate change in the plan, with its diff shown and approved. "Refract's value" means the exact value an earlier release wrote, with the recorded facts filled in; a value the user changed is left alone and reported.
 
 Every release that withdraws or renames something adds a section here. A release with nothing to migrate has no section.
 
