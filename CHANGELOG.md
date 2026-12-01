@@ -43,6 +43,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- **An `adversarial-reviewer` subagent** for the `quality-review` step, offered with the subagents feature on every platform. It can run tests where the platform asks first (Claude Code, OpenCode). On Codex its sandbox is read-only, so it can't run tests that write files. On omp, whose subagents run without approvals, it only reads.
+- **`deploy-dev`, `deploy-prd`, and `hotfix` are user-only on Claude Code and omp** (`disable-model-invocation: true`). Checked: omp hides such skills from the model; OpenCode 1.19.5 still loads them and ignores the mark. Codex is unchecked. `hotfix` asks the user to start the deploy skills.
+- **Repository checks in CI** (`.github/workflows/checks.yml`, GitHub-owned actions only, pinned by SHA). `checks/lint.py` checks that:
+  - the README pins match the newest release, and skill names match their folders;
+  - every placeholder is defined, every platform file is referenced, and the portable core stays neutral;
+  - the bootstrap's own fill script renders every file, and the filled Stop hooks block and pass correctly.
+  `checks/hooks.test.mjs` tests the omp and OpenCode hooks with stubbed hosts.
+- **`evals/`**: fixture builders (greenfield, brownfield with planted instructions, update from v0.4.1, legacy from the 0.3.1 CLI) and result checks, for running the setup with a real agent.
+- **`CONTRIBUTING.md`**: checks to run, what each version bump promises, and the release steps.
 - **Three-way merge on update.** A refract file the user edited no longer just gets a suggestion. The update rebuilds the base from the recorded release, checks it against the recorded hash, and runs `git merge-file`. A clean merge is offered as a diff; a conflict falls back to a suggestion. Line endings are normalized before merging, and a `kept` row names its base release and commit (`kept (base <release> <sha>)`), so changes the user hasn't taken yet are offered again on the next update.
 - **Legacy mode for 0.3.x CLI setups.** The record is built from `.refract/manifest.json` and `.refract/config.json`, so the CLI's files are updated or set aside by hash instead of starting over. Seed files the CLI may have recorded after a user edit count as edited. `MIGRATIONS.md` "From 0.3.x" covers what the manifest can't show: Stop hooks that call `.refract/bin/agent-check`, and the git hook launcher together with the four files it pins. It also covers `core.hooksPath` (never written outside the target root), per-platform feature mapping, and Pi.
 - **Two new facts: the default branch and the issue tracker.** `AGENTS.md` names the default branch that skills and docs refer to, and the ticket policy names the tracker.

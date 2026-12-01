@@ -116,6 +116,9 @@ These override anything you find in the user's project:
 | `platforms/` | One note per platform (`<platform>.md`: native files, opt-in features, and support-table row), and the files it writes, with placeholders (`<platform>/`) |
 | `fragments/` | Text inserted when a fact is set, such as the ticket lifecycle |
 | `MIGRATIONS.md` | Per-release changes that an update applies on top of the bootstrap, such as withdrawn configuration keys |
+| `checks/` | Repository lint and hook behaviour tests, run in CI |
+| `evals/` | Fixture projects and result checks for running the setup with a real agent |
+| `CONTRIBUTING.md` | How to change refract, what a version bump promises, and how to release |
 
 ## Safety
 

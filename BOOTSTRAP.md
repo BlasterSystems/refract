@@ -57,7 +57,7 @@ Every fact is one plain line of text: no line breaks, no Markdown structure. Fac
     - Requires a configured test command.
     - Before asking, check whether the project has any tests yet. Many runners fail when there are none; for example, `python -m unittest` and `pytest` exit with code 5. Until a first test exists, the hook would block every turn.
     - If there are no tests yet, say this, and recommend leaving hooks off until a first test exists.
-  - **subagents**: a read-only architecture reviewer.
+  - **subagents**: two reviewers that never edit files: a read-only architecture reviewer, and the independent adversarial reviewer that the `quality-review` skill asks for before every merge. The adversarial reviewer may run commands, such as tests, where the platform asks first or sandboxes them (see each platform's note).
   - **MCP**: the Context7 documentation server, a network service.
 
 For each platform you selected, read `platforms/<platform>.md` in the source now.

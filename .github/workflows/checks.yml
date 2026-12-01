@@ -1,0 +1,31 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      # This repository allows only GitHub-owned actions, so Bun comes from npm.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Install Bun
+        run: npm install --global bun@1.4.4
+      - name: Repository lint (pins, skills, placeholders, platform files, fill script, Stop hooks)
+        run: python3 checks/lint.py
+      - name: omp hook and OpenCode plugin behaviour
+        run: bun checks/hooks.test.mjs

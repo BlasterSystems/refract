@@ -17,6 +17,7 @@ All configuration refract writes is project-scoped. Agents must not install skil
 - MCP is written only when explicitly selected.
 - Subagents are written only when explicitly selected.
 - Hooks never change the agent setup.
+- `deploy-dev`, `deploy-prd`, and `hotfix` are marked `disable-model-invocation: true`: on Claude Code and omp only the user can start them. Other platforms ignore the mark, so the skills' own rule (run only when the user asks) is what guards them there.
 - The security-audit skill is documented but never installed by refract; install it on demand per `docs/SECURITY_AUDIT.md`.
 - The planning-and-task-breakdown and create-tickets skills are documented but never installed by refract; install them on demand per `docs/TASK_BREAKDOWN.md`.
 - Agent hooks (when selected) run only the project's configured test command. On Claude Code and Codex a failure sends the agent back once to fix it; on omp and OpenCode it shows a warning.

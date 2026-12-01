@@ -29,7 +29,7 @@ All of these go in `.claude/settings.json`. Merge into an existing file through 
   where `<COMMAND>` is `platforms/claude/stop-hook.sh` from the source, filled as in `BOOTSTRAP.md` step 5, without its final newline.
 
   The `stop_hook_active` check stops an endless fix loop: on a turn a hook already continued, it lets Claude stop. The parentheses run the test command in a subshell, so an `exit` inside it cannot end the hook early, and the redirect silences every command in it, not only the last one. The line break before `)` keeps a `#` comment in the test command from swallowing the parenthesis; the command is two lines, and the JSON string holds that line break.
-- **Subagents.** Write `.claude/agents/architecture-reviewer.md` from `platforms/claude/architecture-reviewer.md`.
+- **Subagents.** Write `.claude/agents/architecture-reviewer.md` from `platforms/claude/architecture-reviewer.md`, and `.claude/agents/adversarial-reviewer.md` from `platforms/claude/adversarial-reviewer.md`. The adversarial reviewer may run shell commands, to run tests; Claude Code still asks before each one unless the user's permissions allow it.
 - **MCP.** `.mcp.json`: `{"mcpServers": {"context7": {"type": "http", "url": "https://mcp.context7.com/mcp"}}}`.
 
 ## Support row
