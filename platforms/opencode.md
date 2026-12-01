@@ -29,7 +29,7 @@ Taken from refract 0.3.1's OpenCode adapter (verified 2026-11-18 against OpenCod
   ```
 
   OpenCode applies the last matching rule, so the agent-scoped rules above must stay in place: they keep `plan` read-only over the project-level `edit: ask`.
-- **Subagents.** Write `.opencode/agents/architecture-reviewer.md` from `platforms/opencode/architecture-reviewer.md`.
+- **Subagents.** Write `.opencode/agents/architecture-reviewer.md` from `platforms/opencode/architecture-reviewer.md`, and `.opencode/agents/adversarial-reviewer.md` from `platforms/opencode/adversarial-reviewer.md`.
 - **MCP.** Add `"mcp": {"context7": {"type": "remote", "url": "https://mcp.context7.com/mcp", "enabled": true}}` to `opencode.json`.
 - **Hooks.** OpenCode hooks are JavaScript plugins, the only code this setup writes. Skip the hook if there is no test command. The handler does not await the test command: it starts the run in the background and shows a warning toast for every run that fails or times out. A run is stopped after 120 seconds: the test command runs in its own process group, which gets SIGTERM and, 5 seconds later, SIGKILL, so nothing it started keeps running. Only one run is in flight at a time; a session that goes idle during a run queues one follow-up run, so the final state is always tested. Write `.opencode/plugins/refract-check.js` from `platforms/opencode/refract-check.js`, filled as in `BOOTSTRAP.md` step 5 (the test command goes in as a JSON string literal).
 

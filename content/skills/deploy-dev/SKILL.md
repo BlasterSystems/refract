@@ -1,6 +1,7 @@
 ---
 name: deploy-dev
 description: Deploy to the development environment by creating and pushing the configured dev tag, then verify the pipeline, artifact invariants, and functional probes. Run only when the user explicitly asks.
+disable-model-invocation: true
 ---
 
 # Deploy to Development

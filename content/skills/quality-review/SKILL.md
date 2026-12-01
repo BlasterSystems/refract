@@ -9,7 +9,7 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 
 ## Independence
 
-- **Run in a fresh context.** Use a read-only helper agent where the platform has one, or a new session. Do not reuse the context that wrote the change.
+- **Run in a fresh context.** Use the `adversarial-reviewer` subagent when the project has it, another read-only helper agent where the platform has one, or a new session. Do not reuse the context that wrote the change.
 - **Give the reviewer only:**
   - the diff, or the pull request
   - the task's acceptance criteria

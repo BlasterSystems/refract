@@ -16,7 +16,7 @@ Taken from refract 0.3.1's omp adapter (verified 2026-11-18 against omp 18.22.2)
   - Reads are approved automatically.
   - Task subagents run without approvals.
   - `.env` files are not protected.
-- **Subagents.** Write `.omp/agents/architecture-reviewer.md` from `platforms/omp/architecture-reviewer.md`.
+- **Subagents.** Write `.omp/agents/architecture-reviewer.md` from `platforms/omp/architecture-reviewer.md`, and `.omp/agents/adversarial-reviewer.md` from `platforms/omp/adversarial-reviewer.md`. omp subagents run without approvals, so neither reviewer gets a shell: the adversarial reviewer verifies by reading code, not by running tests.
 - **MCP.** `.omp/mcp.json`: `{"mcpServers": {"context7": {"type": "http", "url": "https://mcp.context7.com/mcp"}}}`. omp also reads the root `.mcp.json`, so when Claude Code MCP is also selected the server is declared twice. Tell the user.
 - **Hooks.** omp hooks are TypeScript files. Skip the hook if there is no test command. omp caps extension handlers at 30 seconds, so the handler must not await the test command: it starts the run in the background and shows a warning for every run that fails or times out. omp's `pi.exec` stops the whole process tree at the timeout. Only one run is in flight at a time; a turn that ends during a run queues one follow-up run, so the final state is always tested. Without a UI there is nobody to tell, so the hook does nothing. Write `.omp/hooks/post/refract-check.ts` from `platforms/omp/refract-check.ts`, filled as in `BOOTSTRAP.md` step 5 (the test command goes in as a JSON string literal).
 
