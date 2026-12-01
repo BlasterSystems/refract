@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The omp `agent_end` hook no longer trips omp's 30-second extension-handler timeout when the configured test command runs longer. It starts the test command in the background and reports the result when it finishes. Only one run is in flight at a time; a turn that ends during a run queues one follow-up run, so the final state is always tested.
+- The OpenCode `session.idle` hook has the same protection. It no longer awaits the test command in the event handler, stops a run after 120 seconds (it had no timeout), keeps one run in flight with one queued follow-up, and reports a failure as a warning toast instead of `console.error`.
+
 ## [0.4.1] - 2026-11-20
 
 ### Fixed
