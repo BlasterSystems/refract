@@ -19,7 +19,7 @@ This skill was installed by refract {{GENERATED_VERSION}}.
    - the chosen release is older than the one this skill was installed by (above): a downgrade, or a record changed after setup. Say that an older release lacks the later releases' fixes, including their safety rules, and that the user should check who changed `.refract.md`;
    - the record holds a commit SHA with no tag.
 4. **Fetch and verify.** Clone the source with its full history (no `--depth`) into a temporary directory outside this repository, and check out that release.
-   - A commit SHA must be in the canonical history: it must be reachable from the default branch or a release tag (`git -C <clone> branch -r --contains <sha>` or `git -C <clone> tag --contains <sha>` is not empty). If not, stop and tell the user.
+   - A commit SHA must be in the canonical history: it must be reachable from the default branch or a release tag: `git -C <clone> merge-base --is-ancestor <sha> origin/HEAD` succeeds, or `git -C <clone> tag --contains <sha>` is not empty. A commit only on another branch, such as an unmerged feature branch, does not count. If neither holds, stop and tell the user.
    - If you are using the recorded release and `.refract.md` records its commit SHA, compare it with `git -C <clone> rev-parse HEAD`. If they differ, the tag was moved: stop and tell the user.
 5. Follow the clone's `BOOTSTRAP.md` in update mode. Re-confirm any recorded fact or feature that the new release treats differently, and apply the clone's `MIGRATIONS.md` as the bootstrap describes.
 
