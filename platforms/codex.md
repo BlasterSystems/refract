@@ -24,7 +24,7 @@ Taken from refract 0.3.1's Codex adapter (verified 2026-11-18 against Codex 0.16
   [sandbox_workspace_write]
   network_access = false
   ```
-- **Subagents.** Add `[agents]` with `enabled = true` and `max_concurrent_threads_per_session = 4` to `config.toml`. Then write `.codex/agents/architecture-reviewer.toml` from `platforms/codex/architecture-reviewer.toml`, and `.codex/agents/adversarial-reviewer.toml` from `platforms/codex/adversarial-reviewer.toml`.
+- **Subagents.** Add `[agents]` with `enabled = true` and `max_concurrent_threads_per_session = 4` to `config.toml`. Then write `.codex/agents/architecture-reviewer.toml` from `platforms/codex/architecture-reviewer.toml`, and `.codex/agents/adversarial-reviewer.toml` from `platforms/codex/adversarial-reviewer.toml`. Both run in a read-only sandbox, so the adversarial reviewer can't run tests that write files.
 - **MCP.** `[mcp_servers.context7]` with `url = "https://mcp.context7.com/mcp"`.
 - **Hooks.** `.codex/hooks.json`. Skip it if there is no test command. `<COMMAND>` is `platforms/codex/stop-hook.sh` from the source, filled as in `BOOTSTRAP.md` step 5, without its final newline. It is the Claude Code command with `cd "$PWD"` in place of `cd "${CLAUDE_PROJECT_DIR:-$PWD}"`. Put it into the JSON string through a serializer.
 

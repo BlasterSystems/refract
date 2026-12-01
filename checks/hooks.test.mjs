@@ -42,14 +42,16 @@ const ocHost = async (cmd, sub = {}) => {
   await sleep(1000);
   ok("oc: TERM-ignoring grandchild killed after grace", !alive(gc));
   ok("oc: one 'timed out' toast", h.toasts.length === 1 && /timed out/.test(h.toasts[0].message), JSON.stringify(h.toasts));
-  await h.idle(); await sleep(100); ok("oc: guard released after timeout", existsSync(pidf)); }
+  rmSync(pidf); await h.idle(); await sleep(200); ok("oc: guard released after timeout (a new run starts)", existsSync(pidf)); }
 { const c = counter(); const h = await ocHost(c.cmd); await h.idle(); await sleep(100); await h.idle(); await h.idle(); await sleep(1500);
   ok("oc: 3 idles during a run -> exactly 2 runs", c.runs() === 2, `(runs=${c.runs()})`); }
 { const c = counter("; exit 1"); const h = await ocHost(c.cmd); const iv = setInterval(() => h.idle(), 150); await sleep(1500); clearInterval(iv);
   ok("oc: failures reported while session stays busy", h.toasts.length >= 2, `(toasts=${h.toasts.length}, runs=${c.runs()})`); await sleep(1000); }
-{ const c1 = counter(); const a = await ocHost(c1.cmd); const c2 = counter(); const b = await ocHost(c2.cmd);
-  await a.idle(); await sleep(50); await b.idle(); await sleep(800);
-  ok("oc: two plugin instances keep separate state", c1.runs() === 1 && c2.runs() === 1, `(a=${c1.runs()} b=${c2.runs()})`); }
+{ // One imported module, two instances, as OpenCode loads it: a shared guard would queue b's run behind a's.
+  const c = counter(); const mod = await import(make(oc, "js", c.cmd)); const client = { tui: { showToast: async () => true } };
+  const a = await mod.RefractCheck({ client, directory: out }); const b = await mod.RefractCheck({ client, directory: out });
+  await a.event({ event: { type: "session.idle" } }); await sleep(50); await b.event({ event: { type: "session.idle" } }); await sleep(200);
+  ok("oc: two instances of one module run independently", c.runs() === 2, `(runs after 250ms=${c.runs()})`); await sleep(500); }
 { const mod = await import(make(oc, "js", "false")); let threw = false; process.once("unhandledRejection", () => { threw = true; });
   const h = await mod.RefractCheck({ client: { tui: { showToast: async () => { throw new Error("no tui"); } } }, directory: out });
   await h.event({ event: { type: "session.idle" } }); await sleep(300); ok("oc: toast failure is swallowed", !threw); }

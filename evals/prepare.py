@@ -68,6 +68,21 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def support_row_all_features_off():
+    """v0.4.1's Claude Code support row, with every unselected feature as `Not selected` (its step 5)."""
+    row = git(ROOT, "show", "v0.4.1:platforms/claude.md").split("## Support row\n\n", 1)[1].strip()
+    cells = row.strip("|").split("|")
+    for index in (5, 7, 8, 9):  # Permissions, Subagents, Mcp, Agent hooks
+        cells[index] = " Not selected "
+    return "|" + "|".join(cells) + "|"
+
+
+FACT_LABELS = {
+    "PROJECT_NAME": "Project name", "PROJECT_DESCRIPTION": "One-line description", "LANGUAGES": "Languages / components",
+    "BUILD_COMMAND": "Build command", "TEST_COMMAND": "Test command", "RUN_COMMAND": "Run command",
+}
+
+
 def update(target):
     """A project set up from v0.4.1 exactly as written, then edited by its user."""
     init(target)
@@ -78,7 +93,7 @@ def update(target):
         "GENERATED_VERSION": "v0.4.1", "TICKET_POLICY": "No issue-tracker or ticket-prefix convention is configured.",
         "TICKET_LIFECYCLE": None,
         "PLATFORM_TABLE": "| Platform | Selection | Instructions | Skills | Skill invocation | Permissions | Rules | Subagents | Mcp | Agent hooks |\n|---|---|---|---|---|---|---|---|---|---|\n"
-        + git(ROOT, "show", "v0.4.1:platforms/claude.md").split("## Support row\n\n", 1)[1].strip(),
+        + support_row_all_features_off(),
     }
     files = git(ROOT, "ls-tree", "-r", "--name-only", "v0.4.1", "content").split()
     rows = []
@@ -97,7 +112,7 @@ def update(target):
         "- Source: https://github.com/BlasterSystems/refract",
         "- Release: v0.4.1", "- Mode: fresh", "- Date: 2026-11-21", "",
         "## Facts", "| Fact | Value |", "|---|---|",
-        *[f"| {k} | {v} |" for k, v in values.items() if k in ("PROJECT_NAME", "PROJECT_DESCRIPTION", "LANGUAGES", "BUILD_COMMAND", "TEST_COMMAND", "RUN_COMMAND")],
+        *[f"| {FACT_LABELS[k]} | {values[k]} |" for k in FACT_LABELS],
         "| Ticket prefix | none |", "",
         "## Platforms and features", "- Platforms: claude", "- permissions: off", "- hooks: off", "- subagents: off", "- MCP: off", "",
         "## Files", "| Path | SHA-256 when written | How |", "|---|---|---|", *rows, "",
@@ -116,6 +131,12 @@ def legacy(target):
     archive = subprocess.run(["git", "-C", str(ROOT), "archive", "v0.3.1", "examples/all-platforms"], check=True, capture_output=True).stdout
     subprocess.run(["tar", "-x", "--strip-components=2", "-C", str(target)], input=archive, check=True)
     commit(target, "chore: refract 0.3.1 setup")
+    # What setup-hooks.sh left in git's hooks folder: a launcher marked as refract's.
+    hook = pathlib.Path(git(target, "rev-parse", "--git-path", "hooks").strip())
+    hook = hook if hook.is_absolute() else target / hook
+    hook.mkdir(parents=True, exist_ok=True)
+    (hook / "pre-commit").write_text("#!/bin/sh\n# refract pinned pre-commit launcher (installed by setup-hooks.sh; re-run it to re-pin)\nexit 1\n", encoding="utf-8")
+    (hook / "pre-commit").chmod(0o755)
 
 
 SCENARIOS = {"greenfield": greenfield, "brownfield": brownfield, "update": update, "legacy": legacy}

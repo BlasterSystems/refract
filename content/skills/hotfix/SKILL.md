@@ -15,5 +15,5 @@ Run only when the user explicitly asks for a hotfix. A hotfix shortens waiting, 
 5. **Run the checks**: the `process-check` skill, the configured test and build commands, the `docs-check` skill, and the `security-check` skill. Then get an independent adversarial review of the diff with the `quality-review` skill, run in a fresh read-only context. Keep it short for a small diff, but never skip it, and resolve every `BLOCK` finding.
 6. **Commit** with the `commit` skill.
 7. **Confirm with the user**, then push the branch and open an expedited pull request titled `fix: <description> (HOTFIX)` that references the ticket, links the incident file, and records the adversarial review verdict.
-8. **Deploy after merge** only through `deploy-dev` and then `deploy-prd`. Both run the readiness check in `docs/DEPLOYMENT.md` and ask for confirmation.
+8. **Deploy after merge** only through `deploy-dev` and then `deploy-prd`. Both are started by the user, not by you: ask the user to run `deploy-dev`, then `deploy-prd`. Both run the readiness check in `docs/DEPLOYMENT.md` and ask for confirmation.
 9. **Follow up** in the incident file: root cause, verification evidence, and preventive actions (tests, monitoring, an ADR if a durable decision changed).

@@ -61,7 +61,8 @@ def common(target):
     for path, digest, how in (r[:3] for r in rows):
         file = target / path
         if how in ("created", "replaced", "matched"):
-            check(f"{path}: recorded hash matches", file.is_file() and digest.split()[0] == sha256(file))
+            recorded = digest.split()[0] if digest.split() else ""
+            check(f"{path}: recorded hash matches", file.is_file() and recorded == sha256(file), recorded or "no hash recorded")
         if how.startswith("kept"):
             check(f"{path}: kept row is `kept`, `kept (no base)`, or `kept (base <release> <sha>)`",
                   re.fullmatch(r"kept( \(no base\)| \(base \S+ [0-9a-f]{40}\))?", how), how)
@@ -73,7 +74,9 @@ def common(target):
         check(f"AGENTS.md has {section}", section in agents)
     check("AGENTS.md names the default branch", "- Default branch: `" in agents)
     settings = text(target / ".claude/settings.json")
-    check("no Stop hook calls the removed CLI", ".refract/bin" not in settings and ".refract/bin" not in text(target / ".codex/hooks.json"))
+    callers = [".claude/settings.json", ".codex/hooks.json", ".omp/hooks/post/refract-check.ts", ".opencode/plugins/refract-check.js"]
+    still = [rel for rel in callers if ".refract/bin" in text(target / rel)]
+    check("no hook calls the removed CLI", not still, ", ".join(still))
     return record
 
 
@@ -117,7 +120,13 @@ def legacy(target, record):
     check(".refract.md is in legacy mode", re.search(r"^- Mode: legacy$", record, re.M))
     check("CLI scripts no longer at .refract/bin/", not (target / ".refract/bin/agent-check").exists())
     check("CLI scripts set aside", list((target / ".refract/deprecated").glob("*/.refract/bin/agent-check")))
-    check("pi not selected", "pi" not in re.findall(r"\b(claude|codex|opencode|omp|pi)\b", record.split("## Platforms and features")[-1].split("## Files")[0]))
+    section = record.split("## Platforms and features")[-1].split("## Files")[0]
+    selects_pi = [l for l in section.splitlines() if re.search(r"\bpi\b", l, re.I)
+                  and not re.search(r"drop|not supported|unsupported|removed|no longer", l, re.I)]
+    check("pi not selected", not selects_pi, "; ".join(selects_pi))
+    hooks = subprocess.run(["git", "-C", str(target), "rev-parse", "--git-path", "hooks"], capture_output=True, text=True).stdout.strip()
+    launcher = pathlib.Path(hooks) if pathlib.Path(hooks).is_absolute() else target / hooks
+    check("CLI git hook launcher removed", "refract pinned pre-commit launcher" not in text(launcher / "pre-commit"))
 
 
 SCENARIOS = {"greenfield": greenfield, "brownfield": brownfield, "update": update, "legacy": legacy}

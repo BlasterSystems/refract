@@ -15,7 +15,7 @@ Refract is pre-1.0; a project pins the release it was set up from in `.refract.m
 
 | Bump | Allowed changes |
 |---|---|
-| PATCH (`0.5.x`) | Wording and fixes that don't change which files are written or what goes in them, beyond the fix itself. No `MIGRATIONS.md` section is needed. |
+| PATCH (`0.5.x`) | Wording and fixes that don't add, remove, or rename files, facts, or features. A fix that changes something refract already wrote, such as a hook command, still needs a `MIGRATIONS.md` item. |
 | MINOR (`0.x.0`) | Anything else, including new files, skills, facts, or platform behaviour, and changes to safety rules or to the `.refract.md` format. Every change an update can't see by comparing files gets a `MIGRATIONS.md` item. |
 | MAJOR (`1.0.0`) | Declaring the process stable. Only with explicit agreement. |
 
@@ -26,5 +26,5 @@ Refract is pre-1.0; a project pins the release it was set up from in `.refract.m
 3. In `MIGRATIONS.md`, rename `## Unreleased` to the version, for example `## 0.5.0`, if it has items.
 4. Pin the README's three quick-start prompts to the new tag. `checks/lint.py` fails until the pins match the newest CHANGELOG release.
 5. Run `python3 checks/lint.py` and `bun checks/hooks.test.mjs`.
-6. Commit as `chore(release): vX.Y.Z`, then create the annotated tag: `git tag -a vX.Y.Z -m "Release vX.Y.Z"`.
-7. Push the commit and the tag only after a maintainer confirms. A moved tag breaks every project that recorded its commit SHA: never move or delete a release tag.
+6. Open the release as a pull request titled `chore(release): vX.Y.Z`, and merge it once CI passes and it has been reviewed.
+7. Tag the merge commit on `main`: `git tag -a vX.Y.Z -m "Release vX.Y.Z" <commit>`, and push the tag only after a maintainer confirms. A moved tag breaks every project that recorded its commit SHA: never move or delete a release tag.

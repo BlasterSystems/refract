@@ -69,6 +69,14 @@ def check_release_pins():
     for heading in migrations:
         if re.fullmatch(r"\d+\.\d+\.\d+", heading) and heading not in released:
             problem(f"MIGRATIONS.md: section {heading} has no CHANGELOG release")
+    # Update mode applies an "Unreleased" migration section only to untagged sources, so a
+    # release that leaves its migrations there would skip every one of them on upgrade.
+    unreleased_changes = re.search(r"^## \[Unreleased\]\n(.*?)^## \[", read("CHANGELOG.md"), re.S | re.M)
+    unreleased_migrations = re.search(r"^## Unreleased\n(.*?)(?=^## |\Z)", read("MIGRATIONS.md"), re.S | re.M)
+    if unreleased_migrations and re.search(r"^- ", unreleased_migrations.group(1), re.M) and not (
+        unreleased_changes and unreleased_changes.group(1).strip()
+    ):
+        problem("MIGRATIONS.md: `## Unreleased` has items but CHANGELOG has no unreleased changes; rename it to the released version")
 
 
 def placeholder_sources():
@@ -93,6 +101,14 @@ def check_platform_files():
             ref = f"platforms/{folder.name}/{path.name}"
             if ref not in note:
                 problem(f"{ref}: not referenced from platforms/{folder.name}.md")
+        for ref in sorted(set(re.findall(r"`(platforms/[a-z]+/[^`]+)`", note))):
+            if not (ROOT / ref).is_file():
+                problem(f"platforms/{folder.name}.md: references {ref}, which does not exist")
+    agents = {}
+    for folder in sorted(p for p in (ROOT / "platforms").iterdir() if p.is_dir()):
+        agents[folder.name] = sorted(p.stem for p in folder.iterdir() if p.stem.endswith("-reviewer"))
+    if len({tuple(names) for names in agents.values()}) > 1:
+        problem(f"platforms/*/: platforms ship different subagents: {agents}")
 
 
 def check_neutral_core():
