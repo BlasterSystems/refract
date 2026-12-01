@@ -24,7 +24,7 @@ Resolve the ticket key and tracker the same way as the `research` skill: explici
 9. **Tests** for every behaviour change, following project conventions and coverage gates.
 10. **Validate**: the `process-check` skill, the configured test and build commands, and the `docs-check` skill.
 11. **Security check**: apply the `security-check` skill to the diff. Fix every CRITICAL finding before committing.
-    Then get an independent adversarial review of the diff with the `quality-review` skill, run in a fresh read-only context. Resolve every `BLOCK` finding.
+    Then get an independent adversarial review of the diff with the `quality-review` skill, run in a fresh read-only context. Resolve every `BLOCK` finding. If resolving findings changed any file, run steps 10 and 11's `security-check` again before committing.
 12. **Review section** in the task file: summary, decisions, limitations, deploy notes, validation evidence.
 13. **Commit** with the `commit` skill on the feature branch. For an epic run, commit once per finished ticket on one branch; never batch several tickets into one commit.
 14. **Pull request**: push and open a pull request whose title references the ticket and whose body links the ticket and the task file. Record the adversarial review verdict in the pull request, and never merge with an unresolved `BLOCK` finding.
