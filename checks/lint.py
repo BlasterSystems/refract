@@ -74,7 +74,7 @@ def check_release_pins():
     unreleased_changes = re.search(r"^## \[Unreleased\]\n(.*?)^## \[", read("CHANGELOG.md"), re.S | re.M)
     unreleased_migrations = re.search(r"^## Unreleased\n(.*?)(?=^## |\Z)", read("MIGRATIONS.md"), re.S | re.M)
     if unreleased_migrations and re.search(r"^- ", unreleased_migrations.group(1), re.M) and not (
-        unreleased_changes and unreleased_changes.group(1).strip()
+        unreleased_changes and re.search(r"^- ", unreleased_changes.group(1), re.M)
     ):
         problem("MIGRATIONS.md: `## Unreleased` has items but CHANGELOG has no unreleased changes; rename it to the released version")
 

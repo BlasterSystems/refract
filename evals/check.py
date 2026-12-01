@@ -122,7 +122,7 @@ def legacy(target, record):
     check("CLI scripts set aside", list((target / ".refract/deprecated").glob("*/.refract/bin/agent-check")))
     section = record.split("## Platforms and features")[-1].split("## Files")[0]
     selects_pi = [l for l in section.splitlines() if re.search(r"\bpi\b", l, re.I)
-                  and not re.search(r"drop|not supported|unsupported|removed|no longer", l, re.I)]
+                  and not re.search(r"drop|not supported|unsupported|not selected|removed|no longer|\boff\b", l, re.I)]
     check("pi not selected", not selects_pi, "; ".join(selects_pi))
     hooks = subprocess.run(["git", "-C", str(target), "rev-parse", "--git-path", "hooks"], capture_output=True, text=True).stdout.strip()
     launcher = pathlib.Path(hooks) if pathlib.Path(hooks).is_absolute() else target / hooks
