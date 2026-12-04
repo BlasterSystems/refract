@@ -60,7 +60,7 @@ Every fact is one plain line of text: no line breaks, no Markdown structure. Fac
   - **subagents**: two reviewers that never edit files: a read-only architecture reviewer, and the independent adversarial reviewer that the `quality-review` skill asks for before every merge. The adversarial reviewer may run commands, such as tests, where the platform asks first or sandboxes them (see each platform's note).
   - **MCP**: the Context7 documentation server, a network service.
 
-FreeHand supports none of these features as project files. Selecting one writes nothing for FreeHand; if another selected platform supports it, keep it on for that platform, and read `platforms/freehand.md` for the caveats.
+FreeHand supports none of these features as project files. Selecting one writes nothing for FreeHand; if another selected platform supports it, keep it on for that platform. If no selected platform supports it, record it as off. Read `platforms/freehand.md` for the caveats.
 
 For each platform you selected, read `platforms/<platform>.md` in the source now.
 
