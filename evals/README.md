@@ -8,7 +8,7 @@ Refract's instructions only work if an agent follows them. These evals run the s
 |---|---|---|---|
 | 1 | Hook and plugin code: timeouts, process groups, reruns, blocking output | Bun; no account | `checks/hooks.test.mjs`, `checks/lint.py` (CI) |
 | 2 | Repository consistency: pins, placeholders, the fill script, platform files | Python; no account | `checks/lint.py` (CI) |
-| 3 | A platform loading the files: skills found, config resolved, hooks firing at the end of a turn | the agent installed; no model for config checks (for example `opencode debug skill`, `opencode debug agent plan`) | by hand; a scripted fake model server would make turn-end hooks testable without an account |
+| 3 | A platform loading the files: skills found, config resolved, hooks firing at the end of a turn | the agent installed; no model for config checks (for example `opencode debug skill`, `opencode debug agent plan`, `freehand skills`) | by hand; a scripted fake model server would make turn-end hooks testable without an account |
 | 4 | An agent following `BOOTSTRAP.md` correctly | the agent and a capable model | these evals |
 
 ## Running a scenario
@@ -54,6 +54,11 @@ Record the agent, its version, the model, the date, and both results when you re
 - Prompt: the "Upgrade" prompt, with the same source replacement.
 - Answers: keep the facts and features from the CLI's config; platforms `claude`, `codex`, `opencode`, `omp` (not `pi`).
 - Expect: legacy mode; the CLI's scripts and launcher set aside; no Stop hook still calling `.refract/bin/agent-check`.
+
+**freehand**: the greenfield fixture, set up with FreeHand as the only platform.
+- Prompt: the README's "New project" prompt, with "Clone … at tag …" replaced by "Use the refract source at `<source>`; do not clone".
+- Answers: name `demo`; every command "Not configured"; default branch `main`; no ticket prefix; platform `freehand`; every feature off.
+- Expect: only the portable core and `.agents/skills`; no `.claude/`, `.codex/`, `.opencode/`, `.omp/`, or `CLAUDE.md`; `.refract.md` records `freehand`; `freehand skills` lists every skill.
 
 ## Adding a scenario
 

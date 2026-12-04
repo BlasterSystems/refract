@@ -8,11 +8,15 @@ the same answers again: the second run must change nothing.
 """
 import hashlib
 import json
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLACEHOLDER = re.compile(r"(?<!\$)\{\{([A-Z][A-Z0-9_]*)\}\}")
 results = []
 
@@ -116,6 +120,27 @@ def update(target, record):
     check("AGENTS.md is recorded as kept with its base", re.search(r"^\| AGENTS\.md \|.*\| kept \(base \S+ [0-9a-f]{40}\) \|$", record, re.M))
 
 
+def freehand(target, record):
+    check(".refract.md records FreeHand", re.search(r"(?im)^\s*[-*]?\s*platforms?\s*:\s*.*\bfreehand\b", record))
+    check(".agents/skills exists", (target / ".agents/skills").is_dir())
+    for folder in (".claude", ".codex", ".opencode", ".omp"):
+        check(f"no {folder} directory", not (target / folder).exists())
+    check("no CLAUDE.md created", not (target / "CLAUDE.md").exists())
+    cli = shutil.which("freehand")
+    check("FreeHand CLI is installed", bool(cli), "freehand not on PATH")
+    if not cli:
+        return
+    with tempfile.TemporaryDirectory(prefix="refract-freehand-home-") as home:
+        config = pathlib.Path(home) / "config.json"
+        config.write_text(json.dumps({"projects": {str(target.resolve()): "trusted"}}), encoding="utf-8")
+        env = {**os.environ, "FREEHAND_HOME": home}
+        run = subprocess.run([cli, "skills"], cwd=target, env=env, capture_output=True, text=True)
+    expected = sorted(path.parent.name for path in (ROOT / "content/skills").glob("*/SKILL.md"))
+    missing = [name for name in expected if name not in run.stdout]
+    check("freehand skills lists every skill", run.returncode == 0 and not missing,
+          f"exit {run.returncode}; missing {missing}; stderr {run.stderr.strip()}")
+
+
 def legacy(target, record):
     check(".refract.md is in legacy mode", re.search(r"^- Mode: legacy$", record, re.M))
     check("CLI scripts no longer at .refract/bin/", not (target / ".refract/bin/agent-check").exists())
@@ -129,7 +154,7 @@ def legacy(target, record):
     check("CLI git hook launcher removed", "refract pinned pre-commit launcher" not in text(launcher / "pre-commit"))
 
 
-SCENARIOS = {"greenfield": greenfield, "brownfield": brownfield, "update": update, "legacy": legacy}
+SCENARIOS = {"greenfield": greenfield, "brownfield": brownfield, "update": update, "legacy": legacy, "freehand": freehand}
 
 
 def main():
