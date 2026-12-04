@@ -5,9 +5,9 @@ Checked against FreeHand 0.1.2 (`microsoft/FreeHand` commit `024c3fa41d5a5ea46b9
 ## Always
 
 - **Instructions.** `AGENTS.md` is read natively. FreeHand loads every `AGENTS.md` from the repository root down to the current directory, and uses `CLAUDE.md` only in a directory that has no `AGENTS.md`. Write nothing; the root `AGENTS.md` is enough.
-- **Trust.** The first interactive session in a folder asks whether to trust it. Project `AGENTS.md` and project skills load only after the user answers yes. A headless `freehand -p` run does not ask and leaves them out. Tell the user to run `freehand` in the project once and accept the prompt; `freehand skills` shows what a session here would load.
+- **Trust.** The first interactive session in a folder asks whether to trust it. Project `AGENTS.md` and project skills load only after the user answers yes. A headless `freehand -p` run does not ask and leaves them out. Tell the user to run `freehand` in the project once and accept the prompt; `freehand skills` shows which skills a session here would load.
 - **Skills.** `.agents/skills/<name>/SKILL.md` is read natively, and so is `.freehand/skills`; no link or copy is needed. Do not create a `.claude/skills` link for FreeHand.
-- **Invocation.** `/<skill>`. FreeHand expands a skill name to "Use the `<skill>` skill: read <path> first and follow it." No command files are needed.
+- **Invocation.** `/<skill>`. FreeHand expands a skill name to a request to read that skill's file first and follow it. No command files are needed.
 - **Session start.** FreeHand builds the first message, including the skill list, when a session starts. Start a new session after setup; an already-running session does not see files created later.
 - **Deploy skills.** FreeHand ignores `disable-model-invocation`. The skills' own rule — run only when the user explicitly asks — is the guard.
 

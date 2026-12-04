@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLACEHOLDER = re.compile(r"(?<!\$)\{\{([A-Z][A-Z0-9_]*)\}\}")
@@ -129,11 +130,11 @@ def freehand(target, record):
     check("FreeHand CLI is installed", bool(cli), "freehand not on PATH")
     if not cli:
         return
-    home = target.parent / f"{target.name}-freehand-home"
-    home.mkdir(exist_ok=True)
-    (home / "config.json").write_text(json.dumps({"projects": {str(target.resolve()): "trusted"}}), encoding="utf-8")
-    env = {**os.environ, "FREEHAND_HOME": str(home)}
-    run = subprocess.run([cli, "skills"], cwd=target, env=env, capture_output=True, text=True)
+    with tempfile.TemporaryDirectory(prefix="refract-freehand-home-") as home:
+        config = pathlib.Path(home) / "config.json"
+        config.write_text(json.dumps({"projects": {str(target.resolve()): "trusted"}}), encoding="utf-8")
+        env = {**os.environ, "FREEHAND_HOME": home}
+        run = subprocess.run([cli, "skills"], cwd=target, env=env, capture_output=True, text=True)
     expected = sorted(path.parent.name for path in (ROOT / "content/skills").glob("*/SKILL.md"))
     missing = [name for name in expected if name not in run.stdout]
     check("freehand skills lists every skill", run.returncode == 0 and not missing,
