@@ -10,7 +10,7 @@ Support is capability-specific. “Enabled” means the platform was selected; i
 
 All selected platforms share provider-neutral project instructions, task workflow, ADRs, the `process-check` skill, and Agent Skills. Each capability is rendered in the platform's native format; a capability a platform cannot express is listed as Unsupported above. The project-scoped `refract` skill re-runs the setup; it shows every change to an existing file and waits for approval.
 
-All configuration refract writes is project-scoped. Agents must not install skills, agents, hooks, or settings into user-level or global directories for this project.
+All configuration refract writes is project-scoped. Agents must not install skills, agents, hooks, or settings into user-level or global directories for this project. FreeHand consumes the portable core natively and writes no platform-specific files; its support row records the capabilities it cannot express.
 
 ## Optional Features
 
@@ -20,7 +20,8 @@ All configuration refract writes is project-scoped. Agents must not install skil
 - `deploy-dev`, `deploy-prd`, and `hotfix` are marked `disable-model-invocation: true`: on Claude Code and omp only the user can start them. Other platforms ignore the mark, so the skills' own rule (run only when the user asks) is what guards them there.
 - The security-audit skill is documented but never installed by refract; install it on demand per `docs/SECURITY_AUDIT.md`.
 - The planning-and-task-breakdown and create-tickets skills are documented but never installed by refract; install them on demand per `docs/TASK_BREAKDOWN.md`.
-- Agent hooks (when selected) run only the project's configured test command. On Claude Code and Codex a failure sends the agent back once to fix it; on omp and OpenCode it shows a warning.
+- FreeHand has no project-scoped permissions, hooks, subagents, or MCP configuration; its platform note records the caveats.
+- Agent hooks (when selected) run only the project's configured test command. On Claude Code and Codex a failure sends the agent back once to fix it; on omp and OpenCode it shows a warning. FreeHand has no project hook, so the test command does not run at the end of a turn.
 
 ## Verification
 

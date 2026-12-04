@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+
+### Added
+
+- **FreeHand as a selectable platform.** FreeHand natively loads `AGENTS.md` and `.agents/skills` from a trusted project, so selecting it writes no platform-specific files. Its platform note records that permissions, hooks, subagents, and MCP are not project-configurable there, and that a new session is required after setup. A FreeHand eval scenario checks the core-only result and `freehand skills` discovery.
+- **Repository checks for platform notes.** `checks/lint.py` now verifies that every platform note has a ten-column support row and keeps `.freehand/` out of the portable core. `process-check` checks the same path.
+
 ## [0.5.0] - 2026-12-01
 
 Upgrade from 0.4.x with the README's upgrade prompt or the `refract` skill; projects set up by the 0.3.x CLI upgrade in legacy mode. `MIGRATIONS.md` lists what the upgrade changes beyond refract's own files.

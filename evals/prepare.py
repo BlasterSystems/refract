@@ -3,8 +3,8 @@
 
     python3 evals/prepare.py <scenario> <empty folder>
 
-Scenarios: greenfield, brownfield, update, legacy. The folder becomes a git
-repository with one or more commits; run the agent in it next (see
+Scenarios: greenfield, brownfield, update, legacy, freehand. The folder becomes a
+git repository with one or more commits; run the agent in it next (see
 evals/README.md). Fixtures are built from this repository's own history, so
 `update` starts from v0.4.1 and `legacy` from the 0.3.1 CLI's example output.
 """
@@ -139,7 +139,7 @@ def legacy(target):
     (hook / "pre-commit").chmod(0o755)
 
 
-SCENARIOS = {"greenfield": greenfield, "brownfield": brownfield, "update": update, "legacy": legacy}
+SCENARIOS = {"greenfield": greenfield, "brownfield": brownfield, "update": update, "legacy": legacy, "freehand": greenfield}
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] not in SCENARIOS:

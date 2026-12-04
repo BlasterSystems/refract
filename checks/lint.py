@@ -111,8 +111,33 @@ def check_platform_files():
         problem(f"platforms/*/: platforms ship different subagents: {agents}")
 
 
+def check_platform_notes():
+    """Each platform note must end in one support row with the same ten columns."""
+    for note in sorted(n for n in (ROOT / "platforms").glob("*.md") if not n.name.startswith(".")):
+        lines = note.read_text(encoding="utf-8").splitlines()
+        try:
+            start = lines.index("## Support row")
+        except ValueError:
+            problem(f"platforms/{note.name}: no `## Support row`")
+            continue
+        rows = []
+        for line in lines[start + 1:]:
+            if line.startswith("## "):
+                break
+            if line.startswith("|"):
+                rows.append(line)
+        if len(rows) != 1:
+            problem(f"platforms/{note.name}: support row must be exactly one table row")
+            continue
+        cells = [cell.strip() for cell in rows[0].strip().strip("|").split("|")]
+        if len(cells) != 10:
+            problem(f"platforms/{note.name}: support row has {len(cells)} columns, expected 10")
+        if not cells[0]:
+            problem(f"platforms/{note.name}: support row has an empty platform cell")
+
+
 def check_neutral_core():
-    banned = re.compile(r"mcp__|Task tool|\.claude/|\.codex/|\.opencode/|\.omp/")
+    banned = re.compile(r"mcp__|Task tool|\.claude/|\.codex/|\.opencode/|\.omp/|\.freehand/")
     for path in sorted((ROOT / "content").rglob("*.md")):
         rel = path.relative_to(ROOT).as_posix()
         if rel == "content/skills/process-check/SKILL.md":
@@ -197,6 +222,7 @@ def main():
     check_release_pins()
     check_placeholders()
     check_platform_files()
+    check_platform_notes()
     check_neutral_core()
     script = fill_script()
     if script:
