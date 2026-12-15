@@ -50,8 +50,8 @@ Describe the required outcome.
 - [ ] Implement the smallest complete change
 - [ ] Add or update tests
 - [ ] Update documentation
-- [ ] Run the self-review gate before independent review
 - [ ] Run validation
+- [ ] Run the self-review gate before independent review
 
 ## Architecture impact
 

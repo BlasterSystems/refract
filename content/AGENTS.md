@@ -44,7 +44,7 @@ For architectural work, read `docs/adr/README.md` first. Load only matching ADRs
 
 ## Architecture Decisions
 
-Create an ADR when a decision is durable, cross-cutting, security-sensitive, expensive to reverse, or changes data, deployment, dependencies, or integration boundaries. Do not create ADRs for routine refactors or local implementation details.
+Create an ADR when a decision is durable, cross-cutting, security-sensitive, expensive to reverse, or changes data, deployment, dependencies, version policy, or integration boundaries. Follow `docs/DEPENDENCY_POLICY.md` for dependency and version decisions. Do not create ADRs for routine refactors or local implementation details.
 
 Use `docs/adr/template.md`. Accepted ADRs are historical records: supersede them with a new ADR rather than rewriting the original decision.
 
