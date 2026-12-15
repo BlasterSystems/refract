@@ -92,7 +92,7 @@ Describe the required outcome.
 - Architecture and ADR conformance:
 - Tests:
 - Documentation and ADRs:
-- Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA> (latest `quality-review`, fresh context)
+- Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA or "uncommitted"> (latest `quality-review`, fresh context)
 - Residual risks and follow-ups:
 
 ## Completion summary

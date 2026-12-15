@@ -127,14 +127,14 @@ Every STOP has one record, so that later sessions and the deploy skills can see 
   ```
 
   Never put a secret's value in the record: name its kind and location.
-- **Who writes it:** the skill or workflow that raises the STOP. A check that runs read-only (`quality-review`, or `security-check` on a read-only agent) puts the record's text in its report, and the calling workflow writes the file.
-- **Making it visible:** the record is the only thing that may be committed during a STOP, in a commit that contains nothing else, and it is pushed only when the user says so. When the risk is in code already on the default branch or deployed, ask the user to get the record onto the default branch (a record-only pull request) or into the tracker: the deploy skills read it there.
+- **Who writes it:** the check that raises the STOP (`self-review`, `security-check`, or `confidence-check`) writes the file, once. A check that runs read-only (`quality-review`, or `security-check` on a read-only agent) puts the record's text in its report instead, and the calling workflow writes the file. The calling workflow never writes a second record for the same STOP: it confirms the record exists and links it.
+- **Making it visible:** the record is the only thing that may be committed during a STOP, in a commit that contains nothing else, and it is pushed only when the user says so. The STOP gates of the `commit` skill do not stop this record-only commit. When the risk is in code already on the default branch or deployed, ask the user to get the record onto the default branch (a record-only pull request) or into the tracker: the deploy skills read it there.
 - **Closing it:** only the user or owner decides. On their instruction in the conversation, set `Status: RESOLVED` and fill `Resolution:` with who decided, what was done, how it was verified, and the date. Never resolve a record on your own judgment, and never delete one.
 - **Deploy gate:** `deploy-dev` and `deploy-prd` read `tasks/STOP-*.md` from the working tree and from the default branch. A `Status: OPEN` record stops the deploy, unless the user confirms that this deployment is that record's remediation.
 
 ### Review verdict record
 
-Record the latest `quality-review` verdict in the task file's Review section and in the pull request, as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA>`. A `BLOCK` is resolved only by a later `quality-review`, in a fresh context, of a commit that contains the fix; the author's own "fixed" note does not resolve it. The deploy skills read the latest recorded verdict of every pull request they ship.
+Record the latest `quality-review` verdict in the task file's Review section and in the pull request, as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA or "uncommitted">`. A `BLOCK` is resolved only by a later `quality-review`, in a fresh context, of the change that contains the fix: the fixed diff, reviewed before it is committed, or a commit that contains the fix. Record `uncommitted` when the reviewed diff was not committed yet. The author's own "fixed" note does not resolve it. The deploy skills read the latest recorded verdict of every pull request they ship.
 
 Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, and remaining risks or rollback.
 

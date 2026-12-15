@@ -93,4 +93,4 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 4. **Claims that survived**, and how each was tested.
 5. **Independence statement:** a fresh context; if none was available, label it "Not independent: author review" and require human review.
 
-The author addresses every `BLOCK` finding before merge, and a `BLOCK` is resolved only by a fresh run of this review on a commit that contains the fix. The latest verdict is recorded as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA>`. If the author disputes a finding, the author answers it with evidence, not by restating the claim.
+The author addresses every `BLOCK` finding before merge, and a `BLOCK` is resolved only by a fresh run of this review on the change that contains the fix: the fixed diff before it is committed, or a commit that contains the fix. The latest verdict is recorded as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA or "uncommitted">`. If the author disputes a finding, the author answers it with evidence, not by restating the claim.
