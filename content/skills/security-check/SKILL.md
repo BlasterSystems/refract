@@ -97,7 +97,7 @@ When a strongly suspected risk depends on a fact outside the repository, record 
 On STOP:
 
 - Do not commit, push, deploy, or run untrusted code. Stop the calling workflow.
-- Write the STOP record that `docs/DEVELOPMENT_PROCESS.md` defines (`tasks/STOP-<YYYYMMDD>-<slug>.md`, `Status: OPEN`). When this check runs read-only, put the record's text in the report for the calling workflow to write.
+- Write the STOP record that `docs/DEVELOPMENT_PROCESS.md` defines (`tasks/STOP-<YYYYMMDD>-<slug>.md`, `Status: OPEN`), unless a `Status: OPEN` record already covers this risk: then use that record. When this check runs read-only, put the record's text in the report for the calling workflow to write; when no workflow called it, say in the report that the record file is not written yet, and ask the user to have it written.
 - Preserve evidence safely; never paste or print secrets.
 - Report to the user or owner immediately with awareness (what and where), feedback (actor -> boundary -> result, evidence, and confidence), immediate containment, and a concrete action plan with verification steps and the decision needed.
 - Wait for human direction before resuming. In a non-interactive run, report a clear blocked or STOP status.
