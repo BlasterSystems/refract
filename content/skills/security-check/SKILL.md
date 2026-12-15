@@ -89,7 +89,7 @@ Before reporting a CRITICAL, re-read every cited location. Where the platform al
 
 ## Escalation and STOP
 
-Follow the STOP protocol in `docs/DEVELOPMENT_PROCESS.md` when a confirmed finding is considerable: a leak of credentials or signing keys, authentication bypass, cross-tenant or full data exposure, a malicious or compromised dependency or build step, a known exploited vulnerability, or over-privileged CI that can expose secrets. Also stop when a supply-chain issue is credible and high-impact even if an external fact is needed to confirm it; mark the unresolved part `needs_validation` without a severity.
+Follow the STOP protocol in `docs/DEVELOPMENT_PROCESS.md` when a confirmed finding is considerable: a leak of credentials or signing keys, authentication bypass, cross-tenant or full data exposure, a malicious or compromised dependency or build step, a known exploited vulnerability, or over-privileged CI that can expose secrets. Also stop when a supply-chain issue is credible and high-impact even if an external fact is needed to confirm it; mark the unresolved part `needs_validation` without a severity. A STOP always makes the result `FAIL`, even when its only record is `needs_validation`.
 
 On STOP:
 
@@ -109,7 +109,7 @@ For each confirmed finding, name the invariant the code must enforce. Then give 
 CRITICAL: <finding> - <path:line> - <actor → boundary → result> - <smallest fix>
 WARNING:  <finding> - <path:line> - <actor → boundary → result> - <smallest fix>
 INFO:     <finding or needs_validation: the missing fact and how the owner can check it>
-Result: PASS (no CRITICAL findings) | FAIL
+Result: PASS (no CRITICAL findings and STOP: no) | FAIL
 STOP: yes | no
 Action plan: <for CRITICAL or STOP findings: containment, smallest fix, verification, and decision needed>
 ```

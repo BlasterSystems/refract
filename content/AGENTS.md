@@ -17,16 +17,15 @@ Treat values marked “Not configured” or “Not detected” as unknown. Inspe
 
 1. Read the current task and the minimum relevant documentation before editing.
 2. Confirm ambiguous requirements and high-impact decisions with the user.
-3. Keep changes focused, simple, and consistent with existing conventions. Reuse existing code when it lowers total complexity; remove dead code and leftovers your change creates; prefer the standard library or existing dependencies over new ones.
+3. Keep changes focused, simple, and consistent with existing conventions. Reuse existing code when it lowers total complexity; remove dead code and leftovers your change creates; prefer the standard library or existing dependencies over new ones, and follow `docs/DEPENDENCY_POLICY.md` when adding or updating one. Apply the `self-review` skill to the complete change before `security-check` and the independent review.
 4. Add or update tests for behavior changes.
 5. Run the `process-check` skill and the configured test and build commands when applicable.
 6. Update documentation when public behavior, architecture, configuration, or operations change.
 7. Never expose credentials or weaken security controls to make a task pass. Stop and report considerable security or supply-chain risks with an action plan; do not commit, push, or deploy them.
 8. To re-run or upgrade this project's agent setup, use the `refract` skill. `.refract.md` records what refract set up and from which release.
 9. For versions, releases, or tags, read `docs/RELEASING.md` and use the `semantic-versioning` skill.
-10. Follow the skill workflow in `docs/DEVELOPMENT_PROCESS.md`: `research` before code for new features, `implement` for one ticket, `self-review` before `security-check` and an independent adversarial review (`quality-review`) before every merge, `commit` for commits. Deploy only through `deploy-dev` and `deploy-prd`, and only when asked.
+10. Follow the skill workflow in `docs/DEVELOPMENT_PROCESS.md`: `research` before code for new features, `implement` for one ticket, `security-check` and an independent adversarial review (`quality-review`) before every merge, `commit` for commits. Deploy only through `deploy-dev` and `deploy-prd`, and only when asked.
 11. Install skills, agents, hooks, and settings for this project inside this repository only, never in user-level or global agent directories.
-12. Follow `docs/DEPENDENCY_POLICY.md`: justify and minimize dependencies, and update versions only with a reason and tests.
 
 ## Progressive Disclosure
 

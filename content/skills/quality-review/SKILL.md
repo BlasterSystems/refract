@@ -25,7 +25,7 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 
 1. **List the claims.** Write down what the change claims to do or not break: the acceptance criteria, the goal and success metric, the pull request description, test names, dependency and security claims, and the implicit claims ("existing behavior is unchanged", "no new permissions"). Verify each claim from the diff and code, not from the author's summary.
 2. **Attack each claim.** For every claim, look for an input, state, sequence, or environment that makes it false. Use the angles below.
-3. **Verify before reporting.** A finding needs evidence: a failing test you ran, exact reproduction steps, or a `path:line` trace from input to wrong result. If you can't verify a suspicion, list it under "Unverified", not as a finding.
+3. **Verify before reporting.** A finding needs evidence: a failing test you ran, exact reproduction steps, or a `path:line` trace from input to wrong result. If you can't verify a suspicion, list it under "Unverified", not as a finding. The one exception is a strongly suspected considerable security or supply-chain risk: report it as `BLOCK` with a `STOP` marker, say what is unverified, and say what would confirm or rule it out.
 4. **Record what survived.** Note the claims you tried and failed to break, and how you tried. A review that found nothing must show what it attempted.
 
 ## Angles of attack
@@ -79,9 +79,9 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 ## Report
 
 1. **Verdict:**
-   - `BLOCK`: any verified defect in correctness, security, or compatibility. A considerable security or supply-chain finding also gets a `STOP` marker; the change must not merge or deploy.
+   - `BLOCK`: any verified defect in correctness, security, or compatibility. A considerable security or supply-chain risk, verified or strongly suspected, is also a `BLOCK` and gets a `STOP` marker (see the STOP rule in `docs/DEVELOPMENT_PROCESS.md`); the change must not merge or deploy.
    - `PASS WITH FINDINGS`: only verified lower-severity findings.
-   - `PASS`: nothing verified.
+   - `PASS`: nothing verified and no `STOP`.
 2. **Findings**, most severe first. Each one gives:
    - its `path:line`
    - the failure scenario: concrete input or state leading to the wrong result
