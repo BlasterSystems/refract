@@ -8,7 +8,7 @@ description: Create, review, index, or supersede an architecture decision record
 ## Use this skill when
 
 - A change affects multiple components or teams.
-- A decision changes data ownership, security boundaries, deployment, foundational dependencies, or integrations.
+- A decision changes data ownership, security boundaries, deployment, foundational dependencies, version policy, or integrations.
 - The user asks why an architectural choice exists.
 - An accepted decision needs to be replaced.
 
@@ -20,7 +20,7 @@ Do not use it for routine refactors or local implementation details.
 2. Select and read only ADRs relevant to the current scope or tags.
 3. Determine the next unused four-digit ID.
 4. Copy `docs/adr/template.md` to `docs/adr/NNNN-short-title.md`.
-5. Record context, drivers, genuine alternatives, consequences, risks, validation, and revisit triggers.
+5. Record context, drivers, genuine alternatives, consequences, risks, validation, and revisit triggers. For dependency decisions, include the criteria in `docs/DEPENDENCY_POLICY.md`: alternatives, maintenance, license, supply-chain risk, and update path.
 6. Add the record to the index while it is `Proposed`.
 7. Obtain the required human decision before marking it `Accepted`.
 8. To replace an accepted decision, create a new ADR and cross-link it with the old record marked `Superseded`.

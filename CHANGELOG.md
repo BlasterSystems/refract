@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **Self-review skill and complete-change gate.** `implement` and `hotfix` now run `self-review` before the independent adversarial review: goal and architecture conformance, simplicity, reuse, dead code, leftovers, shortcuts, and dependency and supply-chain hygiene. `self-review` never replaces `quality-review`.
+- **Dependency and supply-chain policy.** New `docs/DEPENDENCY_POLICY.md` covers dependency minimization, version selection, update triggers, lockfile and CI supply-chain rules, and project configuration defaults.
+- **Security STOP protocol.** `DEVELOPMENT_PROCESS.md`, `AGENTS.md`, `security-check`, and `self-review` stop the work and report considerable security or supply-chain risks with impact, evidence, containment, and a remediation action plan.
+
+### Changed
+
+- **Goal-oriented deliverables.** Research documents, task files, and pull requests lead with goal, acceptance criteria, evidence, risks, and decisions. The task template records self-review, dependency and security notes, architecture conformance, and independent review separately.
+
 ## [0.6.0] - 2026-12-04
 
 ### Added

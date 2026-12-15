@@ -4,6 +4,8 @@
 
 Use this workflow for changes to **{{PROJECT_NAME}}**. Scale the ceremony to the risk and size of the task, but do not skip validation or explicit architectural decisions.
 
+Prefer the simplest complete change that meets the goal. Reuse existing code when it lowers total complexity, minimize and justify dependencies, keep the defined architecture, and stop for considerable security or supply-chain risk.
+
 ## Skill workflow
 
 The portable project skills implement this process. Invoke them by name on any supported coding agent.
@@ -13,7 +15,8 @@ The portable project skills implement this process. Invoke them by name on any s
 | Idea or epic, no code yet | `research` | `tasks/research-<slug>.md`; tracker tickets only after approval |
 | Readiness | `confidence-check` | Readiness result in the task file |
 | One ticket | `implement` | Task file, branch, tested change, pull request |
-| Security | `security-check` | CRITICAL / WARNING / INFO report |
+| Author self-review | `self-review` | Fixed findings, cleanup, and dependency/security notes in the task file; never replaces independent review |
+| Security | `security-check` | CRITICAL / WARNING / INFO report and STOP when considerable |
 | Adversarial review | `quality-review` | Independent review that tries to break the change: verdict, verified findings, claims that survived |
 | Commit | `commit` | Conventional commit and updated branch document |
 | Deploy | `deploy-dev`, `deploy-prd` | Tag, pipeline result, verification evidence |
@@ -26,8 +29,9 @@ Deploy skills act only on explicit request and only after the readiness check in
 ## 1. Understand
 
 - Read the request and acceptance criteria.
+- State the goal, user value, success metric, and non-goals in outcome terms.
 - Inspect relevant code and current documentation.
-- Identify unknowns, risks, and affected components.
+- Identify unknowns, risks, affected components, and existing code to reuse or retire.
 - Confirm assumptions that could materially change the solution.
 
 ## 2. Plan
@@ -36,12 +40,15 @@ Deploy skills act only on explicit request and only after the readiness check in
 - Break work into independently verifiable steps.
 - For multi-step or ambiguous work, use the planning-and-task-breakdown skill if it is installed; the task list target and tracker mapping are defined in `docs/TASK_BREAKDOWN.md`. If it is not installed, break the work down in the task file. Don't stop to install it without asking.
 - Record expected tests and documentation changes.
+- State non-goals and choose the simplest design that meets the goal.
+- Identify code to reuse and code to remove: dead code and leftovers from earlier attempts.
+- Record dependency, version, and supply-chain decisions under `docs/DEPENDENCY_POLICY.md`.
 - Decide whether the task has architectural impact.
 - To re-run or upgrade the agent setup itself, use the `refract` skill.
 
 ## 3. Architecture Decision Check
 
-An ADR is normally required for cross-cutting, durable, security-sensitive, data-model, deployment, foundational dependency, or external integration decisions.
+An ADR is normally required for cross-cutting, durable, security-sensitive, data-model, deployment, foundational dependency, version-policy, or external integration decisions. Apply `docs/DEPENDENCY_POLICY.md` when deciding a dependency.
 
 If required:
 
@@ -57,9 +64,11 @@ Routine refactors and local implementation details do not require ADRs.
 ## 4. Implement
 
 - Keep the change focused and consistent with established patterns.
-- Avoid unrelated cleanup.
+- Reuse existing code when it lowers total complexity; avoid speculative abstraction and over-engineering.
+- Remove dead code, leftovers from earlier attempts, and scratch files that this change creates or orphans. Leave unrelated cleanup for a separate follow-up.
+- Follow the project's architecture and ADRs. Do not add a pattern or dependency without a concrete need; for dependencies, follow `docs/DEPENDENCY_POLICY.md`.
 - Keep one writer for overlapping files when agents are used.
-- Never hide failures by weakening tests or security controls.
+- Never hide failures by weakening tests, checks, or security controls, and never leave a shortcut, placeholder, stub, or silent fallback as finished work.
 
 ## 5. Validate
 
@@ -72,16 +81,28 @@ Run applicable commands:
 
 Skip commands marked “Not configured”; record the missing configuration instead of executing that text.
 
+When dependencies changed, run the project's configured dependency audit or update check and record the result. If no command is configured, record the gap instead of inventing one.
+
 ## 6. Review
 
-Review the diff for correctness, security, compatibility, test coverage, documentation, and unnecessary complexity. Update the task file with evidence and residual risks.
+**Author self-review.** After validation, apply the `self-review` skill to the complete diff: goal and acceptance-criteria fit, architecture conformance, simplicity, reuse, dead code, leftovers, shortcuts, dependency and version hygiene, and security and supply-chain checks. Apply the fixes, rerun affected validation, update the task file's Review section, and record residual risks.
 
-Open a pull request for reviewable changes. **Every pull request gets an independent adversarial review before merge**, using the `quality-review` skill:
+**Independent adversarial review.** Open a pull request for reviewable changes. **Every pull request gets an independent adversarial review before merge**, using the `quality-review` skill:
 - It runs in a fresh, read-only context that does not share the author's reasoning.
 - It assumes the change is wrong, and tries to disprove its correctness, security, compatibility, and scope claims.
 - It reports only findings it has verified.
 
-Scale the depth to the size and risk of the change, but never skip it. A self-review is not independent: if no fresh context is available, a human reviews before merge. Every `BLOCK` finding is resolved before merge.
+Scale the depth to the size and risk of the change, but never skip it. An author self-review is not independent: if no fresh context is available, a human reviews before merge. Every `BLOCK` finding is resolved before merge.
+
+### Security and supply-chain stop rule
+
+If any stage confirms or strongly suspects a considerable security or supply-chain risk - for example secret exposure, authentication bypass, data exposure, a malicious or compromised dependency, a known exploited vulnerability, or over-privileged CI - stop the current task:
+- do not commit, push, deploy, or run untrusted code;
+- preserve evidence without printing or transmitting secrets;
+- report to the user or owner immediately (and record in the task file or incident ticket) with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed;
+- wait for human direction before continuing. In a non-interactive run, report a clear blocked or STOP status instead of success.
+
+Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, and remaining risks or rollback.
 
 For security-sensitive changes or open vulnerability questions:
 - If the security-audit skill is installed, use it in guidance mode; see `docs/SECURITY_AUDIT.md`.
@@ -96,7 +117,7 @@ Deployments follow `docs/DEPLOYMENT.md`. Deploy-affecting changes name an artifa
 - Ensure acceptance criteria are met.
 - Ensure new or superseding ADRs are indexed and linked.
 - If agent configuration, skills, or ADRs changed, run the `process-check` skill again.
-- Provide a concise summary of changes, validation, and remaining risks.
+- Report in a goal-oriented voice: outcome and acceptance-criteria status first, then evidence, remaining risks, follow-ups, and any decision needed.
 - Before tagging a release that touches security-relevant surfaces, run the scoped release-gate audit described in `docs/SECURITY_AUDIT.md`.
 - For a version bump or release, follow `docs/RELEASING.md` with the `semantic-versioning` skill; obtain explicit confirmation before creating the release commit or tag.
 
