@@ -13,6 +13,7 @@ Read only the document relevant to the current task.
 - [Task breakdown](TASK_BREAKDOWN.md) — optional planning and ticket skills: install, task targets, and boundaries.
 - [Platform support](PLATFORM_SUPPORT.md) — coding-agent capabilities and the files written for each platform.
 - [Deployment](DEPLOYMENT.md) — environments, tags, gates, verification, and rollback; read by the deploy skills.
+- [Dependency policy](DEPENDENCY_POLICY.md) — dependency minimization, versioning, upgrades, and supply-chain handling.
 - [Branch documents](branches/README.md) — the living document the `commit` skill keeps for each branch.
 - [Security audit](SECURITY_AUDIT.md) — optional security-audit skill: install, modes, triggers, and requirements.
 - [Releasing](RELEASING.md) — Semantic Versioning, release validation, and Git tags.

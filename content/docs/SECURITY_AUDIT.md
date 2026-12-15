@@ -8,6 +8,8 @@ The `security-check` skill, installed in every project, already applies this ski
 
 See its `NOTICE.md`. For whole-project audits, there is an optional integration with the full [security-audit skill](https://github.com/cloudflare/security-audit-skill), a six-phase vulnerability audit workflow: reconnaissance, coverage-led hunting, candidate validation, structured findings, independent verification, and a target-neutral report.
 
+Dependency and supply-chain handling follows `docs/DEPENDENCY_POLICY.md` and the STOP protocol in `docs/DEVELOPMENT_PROCESS.md`.
+
 The skill has two modes:
 
 - **Guidance mode** (default): security questions, methodology, triage, and focused reviews for the current task. No workflow launch and no artifacts.

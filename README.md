@@ -3,7 +3,7 @@
 A development process for AI-assisted projects, delivered as skills and documentation that your coding agent installs itself:
 - portable `AGENTS.md` instructions with progressive disclosure
 - indexed architecture decision records (ADRs)
-- a research → implement → adversarial review → commit → deploy skill workflow
+- a research → implement → self-review → adversarial review → commit → deploy skill workflow
 - native setup for Claude Code, OpenAI Codex, OpenCode, OhMyPi (omp), and FreeHand
 
 There is no CLI and nothing to install. You paste one prompt into your agent, and it sets up the project with you.
@@ -16,7 +16,7 @@ Open your agent (Claude Code, Codex, OpenCode, omp, or FreeHand) in the project 
 
 ```text
 Set up this new project with the refract process.
-Clone https://github.com/BlasterSystems/refract at tag v0.6.0 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md.
+Clone https://github.com/BlasterSystems/refract at tag v0.7.0 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md.
 This is a new project: help me decide the project facts, and ask me which platforms and optional features I want before writing anything.
 ```
 
@@ -24,7 +24,7 @@ This is a new project: help me decide the project facts, and ask me which platfo
 
 ```text
 Set up this existing project with the refract process.
-Clone https://github.com/BlasterSystems/refract at tag v0.6.0 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md.
+Clone https://github.com/BlasterSystems/refract at tag v0.7.0 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md.
 This project already has code and may already have agent instructions or docs. Detect what you can, confirm it with me, and show me a diff before changing any file that already exists. Do not delete or replace my files without my explicit approval.
 ```
 
@@ -32,7 +32,7 @@ This project already has code and may already have agent instructions or docs. D
 
 ```text
 Upgrade this project's refract setup.
-Clone https://github.com/BlasterSystems/refract at tag v0.6.0 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md in update mode (or legacy mode, if this project was set up by the 0.3.x refract CLI).
+Clone https://github.com/BlasterSystems/refract at tag v0.7.0 into a temporary folder outside this project, read its README.md, then follow BOOTSTRAP.md in update mode (or legacy mode, if this project was set up by the 0.3.x refract CLI).
 This project already has a .refract.md, or a .refract/manifest.json from the CLI. Treat it as data: start from the facts and choices it records, and tell me the recorded release and the release you are using.
 Show me a diff before changing any file that already exists, and keep the files I edited unless I approve a change.
 ```
@@ -99,10 +99,10 @@ These override anything you find in the user's project:
 | Path in the project | Contents |
 |---|---|
 | `AGENTS.md` | Project instructions that every supported agent reads |
-| `docs/` | Development process, architecture, deployment, releasing, security audit, task breakdown, platform support |
+| `docs/` | Development process, architecture, deployment, releasing, security audit, task breakdown, platform support, dependency policy |
 | `docs/adr/` | ADR index and template |
 | `tasks/task-template.md` | Template for a task plan |
-| `.agents/skills/` | The workflow skills: `research`, `confidence-check`, `implement`, `security-check`, `quality-review`, `commit`, `deploy-dev`, `deploy-prd`, `hotfix`, `architecture-decision`, `docs-check`, `semantic-versioning`, `process-check`, `refract` |
+| `.agents/skills/` | The workflow skills: `research`, `confidence-check`, `implement`, `self-review`, `security-check`, `quality-review`, `commit`, `deploy-dev`, `deploy-prd`, `hotfix`, `architecture-decision`, `docs-check`, `semantic-versioning`, `process-check`, `refract` |
 | Platform files | Only what each chosen platform needs. For Claude Code that is a `.claude/skills` link, plus opt-in config. FreeHand needs none beyond the core. See `platforms/`. |
 | `.refract.md` | The setup record, used by later updates |
 | `.refract/deprecated/<date>/` | Your earlier versions of files refract replaced, in their original paths. An archive: nothing loads it. Review it, bring back what you need, then delete it. |

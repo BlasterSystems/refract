@@ -51,6 +51,7 @@ Describe the required outcome.
 - [ ] Add or update tests
 - [ ] Update documentation
 - [ ] Run validation
+- [ ] Run the self-review gate before independent review
 
 ## Architecture impact
 
@@ -65,6 +66,13 @@ Describe the required outcome.
 - **Functional probe:** None
 - **Rollback:** None
 
+## Dependencies, security, and supply chain
+
+- **Dependency changes:** None
+- **Justification and versions:** None
+- **Supply-chain notes:** None
+- **Security escalation (STOP):** None (otherwise the path of the STOP record, `tasks/STOP-<YYYYMMDD>-<slug>.md`, and its status)
+
 ## Validation evidence
 
 - Process check:
@@ -74,14 +82,18 @@ Describe the required outcome.
 
 ## Review
 
+- Goal and acceptance criteria met:
 - Correctness:
+- Self-review (`self-review` result; fixed items and deletions):
 - Security (security-check result):
+- Dependencies, versions, and supply chain:
 - Data isolation and authorization:
 - Compatibility and migrations:
+- Architecture and ADR conformance:
 - Tests:
 - Documentation and ADRs:
-- Adversarial review (`quality-review` verdict; fresh context or self-review):
-- Residual risks:
+- Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA or "uncommitted"> (latest `quality-review`, fresh context)
+- Residual risks and follow-ups:
 
 ## Completion summary
 

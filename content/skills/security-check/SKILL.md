@@ -1,6 +1,6 @@
 ---
 name: security-check
-description: Pre-commit security review of changed files. Look for secrets, injection, authorization, data isolation, and trust-boundary flaws, and report only findings with a demonstrated boundary and result, as CRITICAL, WARNING, and INFO.
+description: Pre-commit security review of changed files. Look for secrets, injection, authorization, data isolation, trust-boundary, and supply-chain flaws, report only findings with a demonstrated boundary and result as CRITICAL, WARNING, and INFO, and stop on considerable risk.
 ---
 
 # Security Check
@@ -50,6 +50,7 @@ Before reporting a CRITICAL, re-read every cited location. Where the platform al
 2. **Injection**: queries, shell commands, templates, paths, or URLs built from untrusted input instead of parameters or safe APIs. That includes **second-order** use: stored data later used as a path, query, template, regex, or URL.
 3. **Authorization**: new or changed entry points without authentication and authorization consistent with the project's existing pattern. Ask whether it is the *right* check for the business rule, not just whether a check exists. Can another operation reach the same effect without it?
 4. **Data isolation**: scoped reads and writes without their isolation filter, or scope taken from client-supplied identifiers instead of trusted context.
+5. **Supply chain**: a new or changed dependency, install or build script, or CI workflow that lets a lower-trust actor (a package publisher, an upstream source, a pull-request author) run code or reach secrets. Look for typosquatted or compromised packages; install-time scripts or build steps that fetch or execute untrusted code; CI tokens or workflows that expose secrets to untrusted pull-request code; and publication or artifact provenance gaps. The six parts apply here as everywhere: give a severity only to a path the diff demonstrates. Dependency hygiene without such a path is a review note (INFO), and a credible compromise is a STOP (below).
 
 **Then the angles that the diff touches:**
 - **Trust between components**: what component A guarantees, compared with what B assumes. Look at truncation, type coercion, normalization, tenant scope. Data from storage, config, or plugins is trusted only if every path that writes it validated it.
@@ -73,17 +74,34 @@ Before reporting a CRITICAL, re-read every cited location. Where the platform al
 
 **Review notes** (INFO):
 - new TODO, FIXME, or HACK comments
-- known-vulnerable dependencies, from the ecosystem's audit command when available
+- dependency hygiene with no demonstrated path: known-vulnerable dependencies from the read-only dependency audit that `docs/DEPENDENCY_POLICY.md` describes (the configured command, or else the package manager's built-in one), unmaintained packages, unpinned git or URL dependencies, and lockfile, license, or update-path concerns
 - security-relevant configuration changes
 
 ## Don't report
 
-- Checklist deviations or missing best practices with no reachable boundary violation.
+- Checklist deviations or missing best practices with no reachable boundary violation. Dependency hygiene is the one exception: it goes in the review notes, never as a severity.
 - Defense-in-depth advice presented as a vulnerability.
 - Guessed provider, proxy, browser, identity, or deployment behavior. Use `needs_validation` instead.
 - Self-impact, or authority the same principal is meant to have.
 - A parser or runtime effect stronger than the one you observed.
 - A severity on a `needs_validation` record.
+
+## Escalation and STOP
+
+The STOP rule in `docs/DEVELOPMENT_PROCESS.md` defines when to stop: you confirm or strongly suspect a considerable security or supply-chain risk that fixing the working tree does not fully remedy. Examples: credentials or signing keys that were committed, pushed, or otherwise exposed; an authentication bypass or cross-tenant or full data exposure in code that is already merged, released, or deployed; a malicious or compromised dependency or build step; a known exploited vulnerability; over-privileged CI that can expose secrets.
+
+A CRITICAL finding that exists only in the uncommitted change is not a STOP. Report it with `STOP: no` and `Result: FAIL`; the author fixes it in the working tree and runs this check again. If you cannot tell whether the exposure has already left the working tree, report `STOP: yes`. A risk that the user directed this task to remediate and that the task or incident file names is known, not new: it does not raise STOP again; report it as known with `STOP: no`.
+
+When a strongly suspected risk depends on a fact outside the repository, record that part as `needs_validation` without a severity and still report `STOP: yes`. A STOP always makes the result `FAIL`, even when its only record is `needs_validation`.
+
+On STOP:
+
+- Do not commit, push, deploy, or run untrusted code. Stop the calling workflow.
+- Write the STOP record that `docs/DEVELOPMENT_PROCESS.md` defines (`tasks/STOP-<YYYYMMDD>-<slug>.md`, `Status: OPEN`), unless a `Status: OPEN` record already covers this risk: then use that record. When this check runs read-only, put the record's text in the report for the calling workflow to write; when no workflow called it, say in the report that the record file is not written yet, and ask the user to have it written.
+- Preserve evidence safely; never paste or print secrets.
+- Report to the user or owner immediately with awareness (what and where), feedback (actor -> boundary -> result, evidence, and confidence), immediate containment, and a concrete action plan with verification steps and the decision needed.
+- Wait for human direction before resuming. In a non-interactive run, report a clear blocked or STOP status.
+- Do not weaken controls, tests, or checks to clear the finding.
 
 ## Fixes
 
@@ -95,7 +113,9 @@ For each confirmed finding, name the invariant the code must enforce. Then give 
 CRITICAL: <finding> - <path:line> - <actor → boundary → result> - <smallest fix>
 WARNING:  <finding> - <path:line> - <actor → boundary → result> - <smallest fix>
 INFO:     <finding or needs_validation: the missing fact and how the owner can check it>
-Result: PASS (no CRITICAL findings) | FAIL
+Result: PASS (no CRITICAL findings and STOP: no) | FAIL
+STOP: yes | no
+Action plan: <for CRITICAL or STOP findings: containment, smallest fix, verification, and decision needed>
 ```
 
 Never weaken a control, test, or check to make this report pass. This check covers one change. For a whole-project audit, see `docs/SECURITY_AUDIT.md`.

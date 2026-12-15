@@ -1,6 +1,6 @@
 # Branch Documents
 
-Each working branch gets a living business document at `docs/branches/<branch-name>.md`, maintained by the `commit` skill on every commit. In the file name, each `/` in the branch name becomes `-`: branch `hotfix/2026-12-01-login` uses `docs/branches/hotfix-2026-12-01-login.md`. It explains the change to reviewers and future readers in plain language; it is not a git log.
+Each working branch gets a living business document at `docs/branches/<branch-name>.md`, maintained by the `commit` skill on every commit. The one exception is the record-only STOP commit that `docs/DEVELOPMENT_PROCESS.md` describes: it contains the STOP record and nothing else, so it gets no changelog entry. In the file name, each `/` in the branch name becomes `-`: branch `hotfix/2026-12-01-login` uses `docs/branches/hotfix-2026-12-01-login.md`. It explains the change to reviewers and future readers in plain language; it is not a git log.
 
 ## Sections
 

@@ -17,11 +17,11 @@ Treat values marked “Not configured” or “Not detected” as unknown. Inspe
 
 1. Read the current task and the minimum relevant documentation before editing.
 2. Confirm ambiguous requirements and high-impact decisions with the user.
-3. Keep changes focused, simple, and consistent with existing conventions.
+3. Keep changes focused, simple, and consistent with existing conventions. Reuse existing code when it lowers total complexity; remove dead code and leftovers your change creates; prefer the standard library or existing dependencies over new ones, and follow `docs/DEPENDENCY_POLICY.md` when adding or updating one. Apply the `self-review` skill to the complete change before `security-check` and the independent review.
 4. Add or update tests for behavior changes.
 5. Run the `process-check` skill and the configured test and build commands when applicable.
 6. Update documentation when public behavior, architecture, configuration, or operations change.
-7. Never expose credentials or weaken security controls to make a task pass.
+7. Never expose credentials or weaken security controls to make a task pass. Fix a security defect that exists only in your uncommitted change. Stop and report, with an action plan, a considerable security or supply-chain risk that fixing the working tree does not remedy, and do not commit, push, or deploy until the user decides; see the STOP rule in `docs/DEVELOPMENT_PROCESS.md`.
 8. To re-run or upgrade this project's agent setup, use the `refract` skill. `.refract.md` records what refract set up and from which release.
 9. For versions, releases, or tags, read `docs/RELEASING.md` and use the `semantic-versioning` skill.
 10. Follow the skill workflow in `docs/DEVELOPMENT_PROCESS.md`: `research` before code for new features, `implement` for one ticket, `security-check` and an independent adversarial review (`quality-review`) before every merge, `commit` for commits. Deploy only through `deploy-dev` and `deploy-prd`, and only when asked.
@@ -35,7 +35,7 @@ Do not load all project documentation preemptively.
 |---|---|---|
 | T0 | This file | Always |
 | T1 | `docs/README.md`, `docs/DEVELOPMENT_PROCESS.md`, and the current task file | Starting implementation work |
-| T2 | `docs/ARCHITECTURE.md`, `docs/adr/README.md`, and `docs/SECURITY_AUDIT.md` | The task changes architecture, is security-sensitive, or asks why the system works a certain way |
+| T2 | `docs/ARCHITECTURE.md`, `docs/adr/README.md`, `docs/SECURITY_AUDIT.md`, and `docs/DEPENDENCY_POLICY.md` | The task changes architecture, is security-sensitive, changes dependencies or versions, or asks why the system works a certain way |
 | T3 | Matching Proposed or Accepted ADRs, `docs/TASK_BREAKDOWN.md`, `docs/RELEASING.md`, or `docs/DEPLOYMENT.md` | Their scope, tags, components, or decision is relevant, or the work is planning or tickets, a release, or a deployment |
 | T4 | Rejected, Deprecated, or Superseded ADRs and historical specifications | Auditing history or resolving conflicting guidance |
 
@@ -43,7 +43,7 @@ For architectural work, read `docs/adr/README.md` first. Load only matching ADRs
 
 ## Architecture Decisions
 
-Create an ADR when a decision is durable, cross-cutting, security-sensitive, expensive to reverse, or changes data, deployment, dependencies, or integration boundaries. Do not create ADRs for routine refactors or local implementation details.
+Create an ADR when a decision is durable, cross-cutting, security-sensitive, expensive to reverse, or changes data, deployment, dependencies, version policy, or integration boundaries. Follow `docs/DEPENDENCY_POLICY.md` for dependency and version decisions. Do not create ADRs for routine refactors or local implementation details.
 
 Use `docs/adr/template.md`. Accepted ADRs are historical records: supersede them with a new ADR rather than rewriting the original decision.
 

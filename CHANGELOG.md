@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+Upgrade from 0.6.0 with the README's upgrade prompt or the `refract` skill. Nothing was withdrawn or renamed, so `MIGRATIONS.md` has no section for this release.
+
+### Added
+
+- **Self-review skill and complete-change gate.** `implement` and `hotfix` now run `self-review` before the independent adversarial review: goal and architecture conformance, simplicity, reuse, dead code, leftovers, shortcuts, and dependency and supply-chain hygiene. `self-review` never replaces `quality-review`.
+- **Dependency and supply-chain policy.** New `docs/DEPENDENCY_POLICY.md` covers dependency minimization, version selection, update triggers, lockfile and CI supply-chain rules, and project configuration defaults.
+- **Security STOP protocol.** `DEVELOPMENT_PROCESS.md` defines one STOP rule for a considerable security or supply-chain risk that fixing the working tree does not fully remedy: stop, report impact, evidence, containment, and a remediation action plan, and wait for human direction. A defect that exists only in the uncommitted change is fixed, not escalated. `self-review`, `security-check` (`STOP: yes | no`), `quality-review` (`STOP: yes | no`), and `confidence-check` raise it; `implement`, `hotfix`, and `commit` stop on it; Every STOP has a record, `tasks/STOP-<YYYYMMDD>-<slug>.md`, that only the user or owner resolves. There is one record for each risk, and during a STOP the `commit` skill commits only that record. `deploy-dev` and `deploy-prd` do not merge or tag while a record is `OPEN` or the latest review verdict of a pull request they ship is `BLOCK`; the user may confirm past a `BLOCK` whose only finding is a risk that a resolved record covers. A task the user directed to remediate a known risk, such as a `hotfix`, continues: a known risk does not by itself make the review verdict `BLOCK`.
+
+### Changed
+
+- **`quality-review` verdicts.** `BLOCK` now also covers a verified unmet acceptance criterion, a violated accepted ADR, and an unjustified dependency, and is resolved only by a fresh review of the fix, before or after it is committed. The latest verdict is recorded in the task file and the pull request as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA or "uncommitted">`. The reviewer is given the architecture document, matching ADRs, the dependency policy, and the STOP records. The report label "Not independent: self-review" is now "Not independent: author review".
+- **Deploys read review verdicts.** `deploy-dev` and `deploy-prd` list every pull request they ship that has no recorded verdict, which includes pull requests made before this release, and continue only on the user's explicit yes.
+- **`self-review` can fail.** A `FAIL` result (an unmet acceptance criterion, or an unfixed correctness, compatibility, or security finding) stops `implement`, `hotfix`, and `commit` until the user decides.
+- **`commit` and untracked files.** The skill does not stage scratch files and removes only files the change created; it asks before deleting any other untracked file.
+- **Goal-oriented deliverables.** Research documents, task files, and pull requests lead with goal, acceptance criteria, evidence, risks, and decisions. The task template records self-review, dependency and security notes, architecture conformance, and independent review separately.
+
 ## [0.6.0] - 2026-12-04
 
 ### Added
