@@ -17,7 +17,7 @@ Run only when the user explicitly asks to deploy to development. Pushing a tag s
    - If the policy names a remote other than `origin`, tell the user and use it only on their explicit yes.
 
    Apply the readiness check stated at the top of the policy. If it fails, stop and help the user complete `docs/DEPLOYMENT.md`; never guess a missing value.
-2. **Pin the source.** Confirm the working tree is clean and record the exact commit SHA to deploy. The commit must already be pushed to the remote named in the policy.
+2. **Pin the source.** Confirm the working tree is clean and record the exact commit SHA to deploy. The commit must already be pushed to the remote named in the policy. Read the task file's "Security escalation (STOP)" line and Review section, and the pull request's recorded `quality-review` verdict, for the commit being deployed. Stop when a STOP is open or a `BLOCK` finding is unresolved, and tell the user which one: deploying needs its recorded resolution, not only green checks. If no review verdict is recorded, say so and continue only on the user's explicit yes.
 3. **Run every pre-deploy gate** listed in the policy. Show the exact commands first and run them only after the user confirms. Stop on any failure.
 4. **Compute the tag.** Fetch tags from the remote named in the policy. Use the current date in UTC for `{YYMMDD}`. Among existing tags for that date and environment, compare `{N}` numerically (not as text) and add one, starting at 1. Validate the final name against the configured tag regex and refuse anything that does not match.
 5. **Confirm with the user**: tag name, commit SHA, branch, and the pipeline it triggers. Proceed only on an explicit yes.

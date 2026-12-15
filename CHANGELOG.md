@@ -8,10 +8,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - **Self-review skill and complete-change gate.** `implement` and `hotfix` now run `self-review` before the independent adversarial review: goal and architecture conformance, simplicity, reuse, dead code, leftovers, shortcuts, and dependency and supply-chain hygiene. `self-review` never replaces `quality-review`.
 - **Dependency and supply-chain policy.** New `docs/DEPENDENCY_POLICY.md` covers dependency minimization, version selection, update triggers, lockfile and CI supply-chain rules, and project configuration defaults.
-- **Security STOP protocol.** `DEVELOPMENT_PROCESS.md`, `AGENTS.md`, `security-check`, and `self-review` stop the work and report considerable security or supply-chain risks with impact, evidence, containment, and a remediation action plan.
+- **Security STOP protocol.** `DEVELOPMENT_PROCESS.md` defines one STOP rule for a considerable security or supply-chain risk that fixing the working tree does not fully remedy: stop, report impact, evidence, containment, and a remediation action plan, and wait for human direction. A defect that exists only in the uncommitted change is fixed, not escalated. `self-review`, `security-check` (`STOP: yes | no`), and `quality-review` (`STOP: yes | no`) raise it; `implement`, `hotfix`, and `commit` stop on it; `deploy-dev` and `deploy-prd` do not merge or tag while a STOP or `BLOCK` finding is open.
 
 ### Changed
 
+- **`quality-review` verdicts.** `BLOCK` now also covers a verified unmet acceptance criterion, a violated accepted ADR, and an unjustified dependency.
+- **`commit` and untracked files.** The skill does not stage scratch files and removes only files the change created; it asks before deleting any other untracked file.
 - **Goal-oriented deliverables.** Research documents, task files, and pull requests lead with goal, acceptance criteria, evidence, risks, and decisions. The task template records self-review, dependency and security notes, architecture conformance, and independent review separately.
 
 ## [0.6.0] - 2026-12-04

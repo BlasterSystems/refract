@@ -28,10 +28,11 @@ Update or upgrade when there is a trigger:
 - **Routine cadence:** follow a cadence only when the project defines one; do not invent a schedule.
 - **Major or breaking upgrade:** make it a focused change with a migration plan, tests, and an ADR when architecture, security, or compatibility boundaries change.
 
-Run the project's configured dependency audit or update command when available. If none is configured, record that gap; do not invent a command or install new tooling without approval.
+Run the project's configured dependency audit command when available. It must be read-only: an audit or outdated report, never a command that changes the manifest or lockfile. If none is configured, record that gap; do not invent a command or install new tooling without approval.
 
 ## Supply chain and CI
 
+- Review before installing: check a new or upgraded package's exact name, provenance, and install or build scripts before the first install, and install with lifecycle scripts disabled where the package manager supports it. An install runs the package's code with your environment and credentials.
 - Review new or upgraded packages for provenance, maintainer activity, install/build scripts, transitive dependencies, license, known vulnerabilities, and typosquatting.
 - Do not run untrusted install or build scripts in an environment with secrets or broad credentials; keep secrets out of build logs and artifacts.
 - Keep CI least-privileged: pin actions to immutable references, avoid exposing secrets to untrusted pull-request code, and protect publishing and release credentials.
@@ -40,7 +41,7 @@ Run the project's configured dependency audit or update command when available. 
 ## Change workflow
 
 - **Research and plan:** record why each dependency is added, removed, or upgraded; compare reuse and no-dependency options; flag foundational dependency decisions for an ADR.
-- **Implementation:** make the smallest complete change, update manifest and lockfile together, and update documentation or changelog when behavior, configuration, or operations change.
+- **Implementation:** review a new package before installing it (see Supply chain and CI), make the smallest complete change, update manifest and lockfile together, and update documentation or changelog when behavior, configuration, or operations change.
 - **Review:** the `security-check` skill checks the diff and supply chain; the `quality-review` skill verifies dependency and version claims independently.
 - **Escalation:** a considerable security or supply-chain risk stops the work; follow the STOP protocol in `docs/DEVELOPMENT_PROCESS.md`.
 
@@ -48,7 +49,7 @@ Run the project's configured dependency audit or update command when available. 
 
 Record project-specific facts here when needed; `Not configured` is a valid value:
 
-- Package manager and lockfile:
-- Audit or update command:
-- Update cadence and owner:
-- Approval or exception requirements:
+- Package manager and lockfile: Not configured
+- Read-only audit command: Not configured
+- Update cadence and owner: Not configured
+- Approval or exception requirements: Not configured

@@ -1,6 +1,6 @@
 ---
 name: quality-review
-description: Independent adversarial review of a diff before merge. Assume the change is wrong and try to disprove its correctness, security, compatibility, goal, architecture, simplicity, reuse, and dependency or supply-chain claims; report only verified findings with file references.
+description: Independent adversarial review of a diff before merge. Assume the change is wrong and try to disprove its correctness, security, compatibility, goal, architecture, simplicity, reuse, and dependency or supply-chain claims; report verified findings with file references, and a STOP marker for a considerable security or supply-chain risk.
 ---
 
 # Adversarial Quality Review
@@ -25,7 +25,7 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 
 1. **List the claims.** Write down what the change claims to do or not break: the acceptance criteria, the goal and success metric, the pull request description, test names, dependency and security claims, and the implicit claims ("existing behavior is unchanged", "no new permissions"). Verify each claim from the diff and code, not from the author's summary.
 2. **Attack each claim.** For every claim, look for an input, state, sequence, or environment that makes it false. Use the angles below.
-3. **Verify before reporting.** A finding needs evidence: a failing test you ran, exact reproduction steps, or a `path:line` trace from input to wrong result. If you can't verify a suspicion, list it under "Unverified", not as a finding. The one exception is a strongly suspected considerable security or supply-chain risk: report it as `BLOCK` with a `STOP` marker, say what is unverified, and say what would confirm or rule it out.
+3. **Verify before reporting.** A finding needs evidence: a failing test you ran, exact reproduction steps, or a `path:line` trace from input to wrong result. If you can't verify a suspicion, list it under "Unverified", not as a finding. The one exception is a strongly suspected considerable security or supply-chain risk, as the STOP rule in `docs/DEVELOPMENT_PROCESS.md` defines it: report it as `BLOCK` with `STOP: yes`, say what is unverified, and say what would confirm or rule it out.
 4. **Record what survived.** Note the claims you tried and failed to break, and how you tried. A review that found nothing must show what it attempted.
 
 ## Angles of attack
@@ -79,10 +79,11 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 ## Report
 
 1. **Verdict and STOP marker:**
-   - `BLOCK`: any verified defect in correctness, security, or compatibility. A considerable security or supply-chain risk, verified or strongly suspected, is also a `BLOCK` (see the STOP rule in `docs/DEVELOPMENT_PROCESS.md`); the change must not merge or deploy.
-   - `PASS WITH FINDINGS`: only verified lower-severity findings.
+   - `BLOCK`: any verified defect in correctness, security, or compatibility; a verified unmet acceptance criterion; a verified violation of an accepted ADR or of the documented architecture; or a new or upgraded dependency without the justification `docs/DEPENDENCY_POLICY.md` requires. A considerable security or supply-chain risk, verified or strongly suspected, is also a `BLOCK` (see the STOP rule in `docs/DEVELOPMENT_PROCESS.md`). A change with a `BLOCK` must not merge or deploy.
+   - `PASS WITH FINDINGS`: only verified lower-severity findings, such as simplicity, reuse, cleanup, clarity, or efficiency.
+   - Any other verified finding takes the verdict its consequence deserves: `BLOCK` when users, data, or the stated goal are affected.
    - `PASS`: nothing verified and `STOP: no`.
-   - Report the STOP marker on its own line as `STOP: yes` or `STOP: no`. `STOP: yes` accompanies a `BLOCK` verdict for a considerable security or supply-chain risk, verified or strongly suspected, and triggers the STOP rule in `docs/DEVELOPMENT_PROCESS.md`. `STOP: no` otherwise.
+   - Report the STOP marker on its own line as `STOP: yes` or `STOP: no`. `STOP: yes` accompanies a `BLOCK` verdict for a considerable security or supply-chain risk, verified or strongly suspected, that a fix to this change does not fully remedy; it triggers the STOP rule in `docs/DEVELOPMENT_PROCESS.md`. `STOP: no` otherwise, including for a security defect that exists only in this change: that is a `BLOCK` the author fixes.
 2. **Findings**, most severe first. Each one gives:
    - its `path:line`
    - the failure scenario: concrete input or state leading to the wrong result

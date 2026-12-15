@@ -9,21 +9,23 @@ Run this after implementation and validation, before the independent `quality-re
 
 ## Scope
 
-- Review the complete change against the task's goal and acceptance criteria: the diff from the default branch plus untracked and staged changes.
+- Review the complete change for the current task against its goal and acceptance criteria: the diff from the default branch plus staged, unstaged, and untracked changes. On a branch that already holds commits for other tickets (an epic branch), the change is the diff since the previous ticket's commit; earlier tickets' code is out of scope and is not judged against this ticket's criteria or removed.
 - Scale the depth to the risk and size of the change.
-- Remove dead code, leftovers, and scratch files that this change creates or orphans. Leave unrelated cleanup for a follow-up task.
+- Remove dead code, leftovers, and scratch files that this change creates or orphans. Leave unrelated cleanup for a follow-up task, and never delete an untracked file this change did not create without asking the user.
 - Do not weaken tests, checks, or security controls to make the change pass.
 
 ## Checklist
 
 1. **Goal and scope (product manager lens):** the change delivers the acceptance criteria and success metric; non-goals are respected; no scope creep, gold-plating, or unrequested behavior; deferred items are recorded as follow-ups.
-2. **Architecture:** the implementation follows the architecture documents and relevant ADRs; no unrecorded durable or cross-cutting decision; boundaries remain intact; no speculative abstraction or unnecessary pattern.
-3. **Simplicity:** remove unnecessary indirection, configuration, flags, or duplicated paths; choose the simplest solution that meets the goal.
-4. **Reuse:** search for existing helpers, modules, and patterns; reuse or share code when it lowers total complexity; remove copy-paste duplication and premature abstraction.
-5. **Dead code, leftovers, and shortcuts:** delete unused code, imports, flags, tests, assets, commented blocks, scratch files, debug output, and remnants of earlier attempts. Replace stubs, placeholders, silent fallbacks, suppressed errors, skipped tests, and weakened assertions with proper fixes. A deliberate shortcut must be recorded as an explicit follow-up with its risk, not hidden.
-6. **Dependencies and versions:** list every added, removed, or upgraded dependency; justify each against `docs/DEPENDENCY_POLICY.md`; verify manifest and lockfile consistency, version choice, update path, and security posture.
-7. **Security and supply chain:** check the diff and dependency changes for secrets, authorization and data-isolation gaps, unsafe defaults, trust-boundary assumptions, and supply-chain red flags. Apply the stop rule below for considerable findings.
-8. **Tests and documentation:** behavior changes have tests that fail when the behavior is wrong; documentation, configuration, and ADRs are updated where needed.
+2. **Correctness:** edge cases, empty and boundary inputs, error paths, partial failure, and concurrency behave as the acceptance criteria require; no silent behavior change outside the task.
+3. **Compatibility:** public interfaces, data formats, configuration, and migrations stay compatible, or the break is intended, documented, and has a rollback or migration path.
+4. **Architecture:** the implementation follows the architecture documents and relevant ADRs; no unrecorded durable or cross-cutting decision; boundaries remain intact; no speculative abstraction or unnecessary pattern.
+5. **Simplicity:** remove unnecessary indirection, configuration, flags, or duplicated paths; choose the simplest solution that meets the goal.
+6. **Reuse:** search for existing helpers, modules, and patterns; reuse or share code when it lowers total complexity; remove copy-paste duplication and premature abstraction.
+7. **Dead code, leftovers, and shortcuts:** delete unused code, imports, flags, tests, assets, commented blocks, scratch files, debug output, and remnants of earlier attempts. Replace stubs, placeholders, silent fallbacks, suppressed errors, skipped tests, and weakened assertions with proper fixes. A deliberate shortcut must be recorded as an explicit follow-up with its risk, not hidden.
+8. **Dependencies and versions:** list every added, removed, or upgraded dependency; justify each against `docs/DEPENDENCY_POLICY.md`; verify manifest and lockfile consistency, version choice, update path, and security posture.
+9. **Security and supply chain:** check the diff and dependency changes for secrets, authorization and data-isolation gaps, unsafe defaults, trust-boundary assumptions, and supply-chain red flags. Apply the stop rule below for considerable findings.
+10. **Tests and documentation:** behavior changes have tests that fail when the behavior is wrong; documentation, configuration, and ADRs are updated where needed.
 
 ## Method
 
@@ -34,12 +36,15 @@ Run this after implementation and validation, before the independent `quality-re
 
 ## Security and supply-chain stop rule
 
-If you confirm or strongly suspect a considerable security or supply-chain risk - for example a secret exposure, authentication bypass, data exposure, a malicious or compromised dependency, a known exploited vulnerability, or over-privileged CI - STOP. Do not commit, push, deploy, or run untrusted code. Preserve evidence without printing or transmitting secrets. Report to the user/owner with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed. Wait for human direction before continuing; in a non-interactive run, report a clear blocked/STOP status.
+The STOP rule in `docs/DEVELOPMENT_PROCESS.md` defines when to stop: you confirm or strongly suspect a considerable security or supply-chain risk that fixing the working tree does not fully remedy - for example a secret that was already committed or exposed, an authentication bypass or data exposure in code that is already merged or deployed, a malicious or compromised dependency, a known exploited vulnerability, or over-privileged CI. A defect that exists only in the uncommitted change is not a STOP: fix it and continue.
+
+On STOP, the result is `STOP`. Do not commit, push, deploy, or run untrusted code. Preserve evidence without printing or transmitting secrets. Report to the user/owner with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed. Wait for human direction before continuing; in a non-interactive run, report a clear blocked/STOP status.
 
 ## Report
 
 - **Result:** `PASS`, `PASS WITH FIXES`, or `STOP`
 - **Goal and acceptance criteria:**
+- **Correctness and compatibility:**
 - **Fixed:**
 - **Dependencies and versions:**
 - **Security and supply chain:**

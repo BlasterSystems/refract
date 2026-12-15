@@ -81,26 +81,31 @@ Run applicable commands:
 
 Skip commands marked “Not configured”; record the missing configuration instead of executing that text.
 
-When dependencies changed, run the project's configured dependency audit or update check and record the result. If no command is configured, record the gap instead of inventing one.
+When dependencies changed, run the project's configured read-only dependency audit (see `docs/DEPENDENCY_POLICY.md`) and record the result. If no command is configured, record the gap instead of inventing one.
 
 ## 6. Review
 
-**Author self-review.** After validation, apply the `self-review` skill to the complete diff: goal and acceptance-criteria fit, architecture conformance, simplicity, reuse, dead code, leftovers, shortcuts, dependency and version hygiene, and security and supply-chain checks. Apply the fixes, rerun affected validation, update the task file's Review section, and record residual risks.
+**Author self-review.** After validation, apply the `self-review` skill to the complete diff: goal and acceptance-criteria fit, correctness, compatibility, architecture conformance, simplicity, reuse, dead code, leftovers, shortcuts, dependency and version hygiene, and security and supply-chain checks. Apply the fixes, rerun affected validation, update the task file's Review section, and record residual risks.
 
 **Independent adversarial review.** Open a pull request for reviewable changes. **Every pull request gets an independent adversarial review before merge**, using the `quality-review` skill:
 - It runs in a fresh, read-only context that does not share the author's reasoning.
 - It assumes the change is wrong, and tries to disprove its correctness, security, compatibility, goal, architecture, simplicity, reuse, and dependency claims.
 - It reports only findings it has verified, except that a strongly suspected considerable security or supply-chain risk is reported as a `BLOCK` with `STOP: yes` (see the STOP rule below).
+- Its verdict is `BLOCK` for a verified defect in correctness, security, or compatibility, an unmet acceptance criterion, a violated accepted ADR, or a new dependency without the justification `docs/DEPENDENCY_POLICY.md` requires.
 
 Scale the depth to the size and risk of the change, but never skip it. An author self-review is not independent: if no fresh context is available, a human reviews before merge. Every `BLOCK` finding is resolved before merge.
 
 ### Security and supply-chain stop rule
 
-If any stage confirms or strongly suspects a considerable security or supply-chain risk - for example secret exposure, authentication bypass, data exposure, a malicious or compromised dependency, a known exploited vulnerability, or over-privileged CI - stop the current task:
+If any stage confirms or strongly suspects a considerable security or supply-chain risk that fixing the working tree does not fully remedy, stop the current task. Examples: a secret that was committed, pushed, logged, or otherwise exposed; an authentication bypass or data exposure in code that is already merged, released, or deployed; a malicious or compromised dependency or build step, including a suspicious package that was already installed or run; a known exploited vulnerability; over-privileged CI. On STOP:
 - do not commit, push, deploy, or run untrusted code;
 - preserve evidence without printing or transmitting secrets;
 - report to the user or owner immediately (and record in the task file or incident ticket) with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed;
 - wait for human direction before continuing. In a non-interactive run, report a clear blocked or STOP status instead of success.
+
+A defect that exists only in the uncommitted change is not a STOP: fix it in the working tree, add a regression test, rerun the checks, and continue. If you cannot tell whether the exposure has already left the working tree, treat it as a STOP. A `hotfix` whose task is to remediate a known risk continues that remediation; the rule applies to any other considerable risk found on the way.
+
+This section is the one definition of when STOP applies; the skills refer to it. A STOP stays open until the user or owner records its resolution in the task file or incident ticket, and `deploy-dev` and `deploy-prd` do not merge or tag while a STOP or `BLOCK` finding is open.
 
 Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, and remaining risks or rollback.
 

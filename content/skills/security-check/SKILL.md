@@ -50,7 +50,7 @@ Before reporting a CRITICAL, re-read every cited location. Where the platform al
 2. **Injection**: queries, shell commands, templates, paths, or URLs built from untrusted input instead of parameters or safe APIs. That includes **second-order** use: stored data later used as a path, query, template, regex, or URL.
 3. **Authorization**: new or changed entry points without authentication and authorization consistent with the project's existing pattern. Ask whether it is the *right* check for the business rule, not just whether a check exists. Can another operation reach the same effect without it?
 4. **Data isolation**: scoped reads and writes without their isolation filter, or scope taken from client-supplied identifiers instead of trusted context.
-5. **Supply chain**: vulnerable, unmaintained, typosquatted, or compromised dependencies; unpinned git or URL dependencies; missing or inconsistent lockfiles; install-time scripts or build steps that fetch or execute untrusted code; over-privileged CI tokens or workflows that expose secrets to untrusted pull-request code; publication or artifact provenance gaps.
+5. **Supply chain**: a new or changed dependency, install or build script, or CI workflow that lets a lower-trust actor (a package publisher, an upstream source, a pull-request author) run code or reach secrets. Look for typosquatted or compromised packages; install-time scripts or build steps that fetch or execute untrusted code; CI tokens or workflows that expose secrets to untrusted pull-request code; and publication or artifact provenance gaps. The six parts apply here as everywhere: give a severity only to a path the diff demonstrates. Dependency hygiene without such a path is a review note (INFO), and a credible compromise is a STOP (below).
 
 **Then the angles that the diff touches:**
 - **Trust between components**: what component A guarantees, compared with what B assumes. Look at truncation, type coercion, normalization, tenant scope. Data from storage, config, or plugins is trusted only if every path that writes it validated it.
@@ -74,13 +74,12 @@ Before reporting a CRITICAL, re-read every cited location. Where the platform al
 
 **Review notes** (INFO):
 - new TODO, FIXME, or HACK comments
-- known-vulnerable dependencies, from the ecosystem's audit command when available
-- dependency provenance, lockfile consistency, license, or update-path concerns found while reviewing the diff
+- dependency hygiene with no demonstrated path: known-vulnerable dependencies from the configured audit command when available, unmaintained packages, unpinned git or URL dependencies, and lockfile, license, or update-path concerns
 - security-relevant configuration changes
 
 ## Don't report
 
-- Checklist deviations or missing best practices with no reachable boundary violation.
+- Checklist deviations or missing best practices with no reachable boundary violation. Dependency hygiene is the one exception: it goes in the review notes, never as a severity.
 - Defense-in-depth advice presented as a vulnerability.
 - Guessed provider, proxy, browser, identity, or deployment behavior. Use `needs_validation` instead.
 - Self-impact, or authority the same principal is meant to have.
@@ -89,7 +88,11 @@ Before reporting a CRITICAL, re-read every cited location. Where the platform al
 
 ## Escalation and STOP
 
-Follow the STOP protocol in `docs/DEVELOPMENT_PROCESS.md` when a confirmed finding is considerable: a leak of credentials or signing keys, authentication bypass, cross-tenant or full data exposure, a malicious or compromised dependency or build step, a known exploited vulnerability, or over-privileged CI that can expose secrets. Also stop when a supply-chain issue is credible and high-impact even if an external fact is needed to confirm it; mark the unresolved part `needs_validation` without a severity. A STOP always makes the result `FAIL`, even when its only record is `needs_validation`.
+The STOP rule in `docs/DEVELOPMENT_PROCESS.md` defines when to stop: you confirm or strongly suspect a considerable security or supply-chain risk that fixing the working tree does not fully remedy. Examples: credentials or signing keys that were committed, pushed, or otherwise exposed; an authentication bypass or cross-tenant or full data exposure in code that is already merged, released, or deployed; a malicious or compromised dependency or build step; a known exploited vulnerability; over-privileged CI that can expose secrets.
+
+A CRITICAL finding that exists only in the uncommitted change is not a STOP. Report it with `STOP: no` and `Result: FAIL`; the author fixes it in the working tree and runs this check again. If you cannot tell whether the exposure has already left the working tree, report `STOP: yes`.
+
+When a strongly suspected risk depends on a fact outside the repository, record that part as `needs_validation` without a severity and still report `STOP: yes`. A STOP always makes the result `FAIL`, even when its only record is `needs_validation`.
 
 On STOP:
 
