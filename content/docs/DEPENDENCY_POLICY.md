@@ -28,7 +28,7 @@ Update or upgrade when there is a trigger:
 - **Routine cadence:** follow a cadence only when the project defines one; do not invent a schedule.
 - **Major or breaking upgrade:** make it a focused change with a migration plan, tests, and an ADR when architecture, security, or compatibility boundaries change.
 
-Run the project's configured dependency audit command when available. It must be read-only: an audit or outdated report, never a command that changes the manifest or lockfile. If none is configured, record that gap; do not invent a command or install new tooling without approval.
+Run a dependency audit when dependencies change. Use the project's configured audit command; when none is configured, use the package manager's own built-in audit command if it has one. Either way it must be read-only: an audit or outdated report, never a command that changes the manifest or lockfile. If neither exists, record that gap; do not install new tooling without approval.
 
 ## Supply chain and CI
 
@@ -50,6 +50,6 @@ Run the project's configured dependency audit command when available. It must be
 Record project-specific facts here when needed; `Not configured` is a valid value:
 
 - Package manager and lockfile: Not configured
-- Read-only audit command: Not configured
+- Read-only audit command: Not configured (the package manager's built-in audit is used when it has one)
 - Update cadence and owner: Not configured
 - Approval or exception requirements: Not configured

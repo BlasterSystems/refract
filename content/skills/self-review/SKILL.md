@@ -30,19 +30,19 @@ Run this after implementation and validation, before the independent `quality-re
 ## Method
 
 1. Read the task file, research document, acceptance criteria, and the complete diff. Build a file-by-file account of what changed and why.
-2. Walk the checklist. For each finding, either apply the fix or record why it is a follow-up; do not leave it unstated.
-3. Apply the fixes and rerun the affected validation and checks. If the diff changed, rerun `security-check` before the independent review.
+2. Walk the checklist and apply the fix for each finding. Only work outside the acceptance criteria may be recorded as a follow-up, with its reason. An unmet acceptance criterion, or a correctness, compatibility, or security finding you cannot fix or that needs a decision, makes the result `FAIL`: stop and ask the user.
+3. If any file changed, run the validation again (the `process-check` skill, the configured test and build commands, and the `docs-check` skill) and rerun `security-check` before the independent review.
 4. Record the result in the task file's Review section and use the same facts in the pull request.
 
 ## Security and supply-chain stop rule
 
-The STOP rule in `docs/DEVELOPMENT_PROCESS.md` defines when to stop: you confirm or strongly suspect a considerable security or supply-chain risk that fixing the working tree does not fully remedy - for example a secret that was already committed or exposed, an authentication bypass or data exposure in code that is already merged or deployed, a malicious or compromised dependency, a known exploited vulnerability, or over-privileged CI. A defect that exists only in the uncommitted change is not a STOP: fix it and continue.
+The STOP rule in `docs/DEVELOPMENT_PROCESS.md` defines when to stop: you confirm or strongly suspect a considerable security or supply-chain risk that fixing the working tree does not fully remedy - for example a secret that was already committed or exposed, an authentication bypass or data exposure in code that is already merged or deployed, a malicious or compromised dependency, a known exploited vulnerability, or over-privileged CI. A defect that exists only in the uncommitted change is not a STOP: fix it and continue. A risk that the user directed this task to remediate and that the task or incident file names is known, not new: it does not raise STOP again.
 
-On STOP, the result is `STOP`. Do not commit, push, deploy, or run untrusted code. Preserve evidence without printing or transmitting secrets. Report to the user/owner with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed. Wait for human direction before continuing; in a non-interactive run, report a clear blocked/STOP status.
+On STOP, the result is `STOP`. Write the STOP record that `docs/DEVELOPMENT_PROCESS.md` defines (`tasks/STOP-<YYYYMMDD>-<slug>.md`, `Status: OPEN`). Do not commit, push, deploy, or run untrusted code. Preserve evidence without printing or transmitting secrets. Report to the user/owner with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed. Wait for human direction before continuing; in a non-interactive run, report a clear blocked/STOP status.
 
 ## Report
 
-- **Result:** `PASS`, `PASS WITH FIXES`, or `STOP`
+- **Result:** `PASS`, `PASS WITH FIXES`, `FAIL` (an unmet acceptance criterion, or an unfixed correctness, compatibility, or security finding), or `STOP`
 - **Goal and acceptance criteria:**
 - **Correctness and compatibility:**
 - **Fixed:**

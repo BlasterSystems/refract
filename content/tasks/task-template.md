@@ -71,7 +71,7 @@ Describe the required outcome.
 - **Dependency changes:** None
 - **Justification and versions:** None
 - **Supply-chain notes:** None
-- **Security escalation (STOP):** None
+- **Security escalation (STOP):** None (otherwise the path of the STOP record, `tasks/STOP-<YYYYMMDD>-<slug>.md`, and its status)
 
 ## Validation evidence
 
@@ -92,7 +92,7 @@ Describe the required outcome.
 - Architecture and ADR conformance:
 - Tests:
 - Documentation and ADRs:
-- Independent adversarial review (`quality-review` verdict; fresh context):
+- Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA> (latest `quality-review`, fresh context)
 - Residual risks and follow-ups:
 
 ## Completion summary

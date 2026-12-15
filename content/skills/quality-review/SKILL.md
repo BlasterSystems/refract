@@ -14,7 +14,7 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 - **Give the reviewer only:**
   - the diff, or the pull request
   - the task's goal and acceptance criteria
-  - the project documentation the change touches
+  - the project documentation the change touches or must conform to: `docs/ARCHITECTURE.md`, the ADR index and matching accepted ADRs, `docs/DEPENDENCY_POLICY.md` when dependencies or versions change, and the STOP rule in `docs/DEVELOPMENT_PROCESS.md`
 
   Do not give it the author's reasoning, summaries, or conclusions; those anchor the reviewer on the author's view.
 - **Read-only.** The reviewer reports and does not edit files in the project. To prove a finding with a new test, write it in a temporary folder outside the working tree (or a throwaway copy of the project), run it there, and include its code in the report.
@@ -83,7 +83,7 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
    - `PASS WITH FINDINGS`: only verified lower-severity findings, such as simplicity, reuse, cleanup, clarity, or efficiency.
    - Any other verified finding takes the verdict its consequence deserves: `BLOCK` when users, data, or the stated goal are affected.
    - `PASS`: nothing verified and `STOP: no`.
-   - Report the STOP marker on its own line as `STOP: yes` or `STOP: no`. `STOP: yes` accompanies a `BLOCK` verdict for a considerable security or supply-chain risk, verified or strongly suspected, that a fix to this change does not fully remedy; it triggers the STOP rule in `docs/DEVELOPMENT_PROCESS.md`. `STOP: no` otherwise, including for a security defect that exists only in this change: that is a `BLOCK` the author fixes.
+   - Report the STOP marker on its own line as `STOP: yes` or `STOP: no`. `STOP: yes` accompanies a `BLOCK` verdict for a considerable security or supply-chain risk, verified or strongly suspected, that fixing the working tree does not fully remedy; it triggers the STOP rule in `docs/DEVELOPMENT_PROCESS.md`. A secret or other exposure in a diff that is already committed and pushed is `STOP: yes`: deleting it in a later commit does not undo the exposure. `STOP: no` otherwise, including for a security defect that exists only in uncommitted work or that a code fix fully remedies before merge (that is a `BLOCK` the author fixes), and for a known risk the task was directed to remediate. With `STOP: yes`, include the text of the STOP record that `docs/DEVELOPMENT_PROCESS.md` defines, for the calling workflow to write.
 2. **Findings**, most severe first. Each one gives:
    - its `path:line`
    - the failure scenario: concrete input or state leading to the wrong result
@@ -93,4 +93,4 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 4. **Claims that survived**, and how each was tested.
 5. **Independence statement:** a fresh context; if none was available, label it "Not independent: author review" and require human review.
 
-The author addresses every `BLOCK` finding before merge. If the author disputes a finding, the author answers it with evidence, not by restating the claim.
+The author addresses every `BLOCK` finding before merge, and a `BLOCK` is resolved only by a fresh run of this review on a commit that contains the fix. The latest verdict is recorded as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA>`. If the author disputes a finding, the author answers it with evidence, not by restating the claim.

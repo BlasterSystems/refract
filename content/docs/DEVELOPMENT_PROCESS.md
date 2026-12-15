@@ -81,7 +81,7 @@ Run applicable commands:
 
 Skip commands marked “Not configured”; record the missing configuration instead of executing that text.
 
-When dependencies changed, run the project's configured read-only dependency audit (see `docs/DEPENDENCY_POLICY.md`) and record the result. If no command is configured, record the gap instead of inventing one.
+When dependencies changed, run the read-only dependency audit that `docs/DEPENDENCY_POLICY.md` describes and record the result.
 
 ## 6. Review
 
@@ -93,19 +93,48 @@ When dependencies changed, run the project's configured read-only dependency aud
 - It reports only findings it has verified, except that a strongly suspected considerable security or supply-chain risk is reported as a `BLOCK` with `STOP: yes` (see the STOP rule below).
 - Its verdict is `BLOCK` for a verified defect in correctness, security, or compatibility, an unmet acceptance criterion, a violated accepted ADR, or a new dependency without the justification `docs/DEPENDENCY_POLICY.md` requires.
 
-Scale the depth to the size and risk of the change, but never skip it. An author self-review is not independent: if no fresh context is available, a human reviews before merge. Every `BLOCK` finding is resolved before merge.
+Scale the depth to the size and risk of the change, but never skip it. An author self-review is not independent: if no fresh context is available, a human reviews before merge. Every `BLOCK` finding is resolved before merge, and a fresh `quality-review` confirms it (see the review verdict record below).
 
 ### Security and supply-chain stop rule
 
 If any stage confirms or strongly suspects a considerable security or supply-chain risk that fixing the working tree does not fully remedy, stop the current task. Examples: a secret that was committed, pushed, logged, or otherwise exposed; an authentication bypass or data exposure in code that is already merged, released, or deployed; a malicious or compromised dependency or build step, including a suspicious package that was already installed or run; a known exploited vulnerability; over-privileged CI. On STOP:
 - do not commit, push, deploy, or run untrusted code;
 - preserve evidence without printing or transmitting secrets;
-- report to the user or owner immediately (and record in the task file or incident ticket) with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed;
+- write the STOP record (below), then report to the user or owner immediately with what and where, actor -> boundary -> result, evidence and confidence, immediate containment, and a concrete remediation action plan with verification steps and the decision needed;
 - wait for human direction before continuing. In a non-interactive run, report a clear blocked or STOP status instead of success.
 
-A defect that exists only in the uncommitted change is not a STOP: fix it in the working tree, add a regression test, rerun the checks, and continue. If you cannot tell whether the exposure has already left the working tree, treat it as a STOP. A `hotfix` whose task is to remediate a known risk continues that remediation; the rule applies to any other considerable risk found on the way.
+A defect that exists only in the uncommitted change is not a STOP: fix it in the working tree, add a regression test, rerun the checks, and continue. If you cannot tell whether the exposure has already left the working tree, treat it as a STOP.
 
-This section is the one definition of when STOP applies; the skills refer to it. A STOP stays open until the user or owner records its resolution in the task file or incident ticket, and `deploy-dev` and `deploy-prd` do not merge or tag while a STOP or `BLOCK` finding is open.
+**Remediation tasks.** When the user directed the current task to remediate a risk that is already reported - a `hotfix` for the incident, or a ticket for an open STOP record - that risk is known, not new. Name it in the task or incident file, do not raise STOP for it again, and continue the remediation through review, commit, and deploy; the checks report it as known with `STOP: no`. Any other considerable risk found on the way is a new STOP.
+
+This section is the one definition of when STOP applies; the skills refer to it.
+
+### STOP record
+
+Every STOP has one record, so that later sessions and the deploy skills can see it.
+
+- **Where:** `tasks/STOP-<YYYYMMDD>-<slug>.md`, linked from the task file's "Security escalation (STOP)" line. When a tracker is configured, also open or link a ticket, after telling the user what will be posted.
+- **Format:**
+
+  ```
+  # STOP: <short title>
+  Status: OPEN
+  Raised: <UTC date>, <skill>, <branch>, <commit SHA or "uncommitted">
+  Risk: <what and where; actor -> boundary -> result; evidence and confidence>
+  Containment: <what was done and what is still needed>
+  Action plan: <remediation steps, verification, and the decision needed>
+  Resolution:
+  ```
+
+  Never put a secret's value in the record: name its kind and location.
+- **Who writes it:** the skill or workflow that raises the STOP. A check that runs read-only (`quality-review`, or `security-check` on a read-only agent) puts the record's text in its report, and the calling workflow writes the file.
+- **Making it visible:** the record is the only thing that may be committed during a STOP, in a commit that contains nothing else, and it is pushed only when the user says so. When the risk is in code already on the default branch or deployed, ask the user to get the record onto the default branch (a record-only pull request) or into the tracker: the deploy skills read it there.
+- **Closing it:** only the user or owner decides. On their instruction in the conversation, set `Status: RESOLVED` and fill `Resolution:` with who decided, what was done, how it was verified, and the date. Never resolve a record on your own judgment, and never delete one.
+- **Deploy gate:** `deploy-dev` and `deploy-prd` read `tasks/STOP-*.md` from the working tree and from the default branch. A `Status: OPEN` record stops the deploy, unless the user confirms that this deployment is that record's remediation.
+
+### Review verdict record
+
+Record the latest `quality-review` verdict in the task file's Review section and in the pull request, as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA>`. A `BLOCK` is resolved only by a later `quality-review`, in a fresh context, of a commit that contains the fix; the author's own "fixed" note does not resolve it. The deploy skills read the latest recorded verdict of every pull request they ship.
 
 Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, and remaining risks or rollback.
 
