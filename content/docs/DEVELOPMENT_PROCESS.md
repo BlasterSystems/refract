@@ -89,8 +89,8 @@ When dependencies changed, run the project's configured dependency audit or upda
 
 **Independent adversarial review.** Open a pull request for reviewable changes. **Every pull request gets an independent adversarial review before merge**, using the `quality-review` skill:
 - It runs in a fresh, read-only context that does not share the author's reasoning.
-- It assumes the change is wrong, and tries to disprove its correctness, security, compatibility, and scope claims.
-- It reports only findings it has verified.
+- It assumes the change is wrong, and tries to disprove its correctness, security, compatibility, goal, architecture, simplicity, reuse, and dependency claims.
+- It reports only findings it has verified, except that a strongly suspected considerable security or supply-chain risk is reported as a `BLOCK` with a `STOP` marker (see the STOP rule below).
 
 Scale the depth to the size and risk of the change, but never skip it. An author self-review is not independent: if no fresh context is available, a human reviews before merge. Every `BLOCK` finding is resolved before merge.
 
