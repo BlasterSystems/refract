@@ -78,10 +78,11 @@ Every pull request gets this review before merge. It is adversarial: the reviewe
 
 ## Report
 
-1. **Verdict:**
-   - `BLOCK`: any verified defect in correctness, security, or compatibility. A considerable security or supply-chain risk, verified or strongly suspected, is also a `BLOCK` and gets a `STOP` marker (see the STOP rule in `docs/DEVELOPMENT_PROCESS.md`); the change must not merge or deploy.
+1. **Verdict and STOP marker:**
+   - `BLOCK`: any verified defect in correctness, security, or compatibility. A considerable security or supply-chain risk, verified or strongly suspected, is also a `BLOCK` (see the STOP rule in `docs/DEVELOPMENT_PROCESS.md`); the change must not merge or deploy.
    - `PASS WITH FINDINGS`: only verified lower-severity findings.
-   - `PASS`: nothing verified and no `STOP`.
+   - `PASS`: nothing verified and `STOP: no`.
+   - Report the STOP marker on its own line as `STOP: yes` or `STOP: no`. `STOP: yes` accompanies a `BLOCK` verdict for a considerable security or supply-chain risk, verified or strongly suspected, and triggers the STOP rule in `docs/DEVELOPMENT_PROCESS.md`. `STOP: no` otherwise.
 2. **Findings**, most severe first. Each one gives:
    - its `path:line`
    - the failure scenario: concrete input or state leading to the wrong result

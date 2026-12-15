@@ -42,7 +42,7 @@ Deploy skills act only on explicit request and only after the readiness check in
 - Record expected tests and documentation changes.
 - State non-goals and choose the simplest design that meets the goal.
 - Identify code to reuse and code to remove: dead code and leftovers from earlier attempts.
-- Record dependency, version, and supply-chain decisions under `docs/DEPENDENCY_POLICY.md`.
+- Record dependency, version, and supply-chain decisions in the task file following `docs/DEPENDENCY_POLICY.md`.
 - Decide whether the task has architectural impact.
 - To re-run or upgrade the agent setup itself, use the `refract` skill.
 
@@ -90,7 +90,7 @@ When dependencies changed, run the project's configured dependency audit or upda
 **Independent adversarial review.** Open a pull request for reviewable changes. **Every pull request gets an independent adversarial review before merge**, using the `quality-review` skill:
 - It runs in a fresh, read-only context that does not share the author's reasoning.
 - It assumes the change is wrong, and tries to disprove its correctness, security, compatibility, goal, architecture, simplicity, reuse, and dependency claims.
-- It reports only findings it has verified, except that a strongly suspected considerable security or supply-chain risk is reported as a `BLOCK` with a `STOP` marker (see the STOP rule below).
+- It reports only findings it has verified, except that a strongly suspected considerable security or supply-chain risk is reported as a `BLOCK` with `STOP: yes` (see the STOP rule below).
 
 Scale the depth to the size and risk of the change, but never skip it. An author self-review is not independent: if no fresh context is available, a human reviews before merge. Every `BLOCK` finding is resolved before merge.
 
