@@ -6,7 +6,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- **`pr-check` skill.** `implement` and `hotfix` now open the pull request as a draft and apply `pr-check` to it. The skill opens a pull request when finished work has none, confirms that it can merge, brings the branch up to date with its base, runs the build and every available test, and runs any quality gate (`self-review`, `security-check`, `quality-review`) that has not run on the pull request's head. It records `Pull request check: <READY | NOT READY (<reasons>)>, commit <head SHA>` in the task file and the pull request, and marks the draft ready only on `READY`. A check that could not run, for example because a database is missing, is `NOT READY`: writing the gap down no longer closes it. The task template has a line for the result. Nothing runs this automatically when someone else opens or updates a pull request; that needs CI in the project.
+- **`pr-check` skill.** `implement` and `hotfix` now open the pull request as a draft and apply `pr-check` to it. The skill opens a pull request when finished work has none, confirms that it can merge, brings the branch up to date with its base, runs the build and every available test on the pushed head, runs any quality gate (`self-review`, `security-check`, `quality-review`) that has not run on that head, and reads the host's checks. It records `Pull request check: <READY | NOT READY (<reasons>)>, commit <head SHA>` in the task file and the pull request, and marks the draft ready only on `READY`.
+  - A check that could not run is `NOT READY`: a missing database, tests the runner skipped, a review that was not independent. Writing the gap down does not close it, and the skill has no waiver; the user may mark a pull request ready themselves.
+  - `commit` applies `pr-check` after a push to a branch with an open pull request. `deploy-prd` lists every pull request without a recorded `Pull request check: READY` that covers its head, which includes pull requests made before this release, and continues only on the user's explicit yes.
+  - The task template records a commit next to the `self-review` and `security-check` results, and has a line for the pull request check.
+  - Limits: nothing runs this when someone else opens or updates a pull request; that needs CI in the project. The check runs the tests that exist, so a change covered only by mocked tests still passes unless the author says so.
 
 ### Changed
 

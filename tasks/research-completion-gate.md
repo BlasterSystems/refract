@@ -1,6 +1,6 @@
 # Research: a completion gate that an agent cannot talk its way past
 
-- **Status:** Proposed
+- **Status:** Proposed; partly delivered (see "Delivered so far")
 - **Date:** 2026-12-16
 - **Target release:** refract 0.8.0 (minor: new facts, a new feature, changed safety rules)
 - **Tracker target:** none. This repository has no tracker configured and no open GitHub
@@ -20,13 +20,19 @@
   4. Measure the baseline on `main`, not only on v0.7.0: `main` already contains half of
      the verdict rule.
 
-- **Delivered so far:** the agent-side layer of the gate, as the `pr-check` skill
-  (branch `feat/pr-check`): open the pull request as a draft, confirm it can merge, run
-  the build and every available test on the up-to-date branch, run any quality gate that
-  has not run on the head, and end `READY` or `NOT READY`. It covers gate conditions 2 to
-  4 of section 4.6 and the rule that a disclosed gap does not close. Still open: the
-  `INCOMPLETE` verdict (4.1, 4.2), the evidence table and boundary paths (4.3, 4.4), the
-  verify facts (4.5), the CI script (4.7), and the evals (section 7).
+- **Delivered so far (pull request #37):** the agent-side layer of the gate, as the
+  `pr-check` skill. It covers gate conditions 3 (can merge, host checks) and 4 (verdict
+  covers the head) of section 4.6, the draft state, and the rule that a disclosed gap does
+  not close. Condition 2 is covered only in its fallback form: build, test, and every
+  further test command the project has, on the pushed head; there is no verify fact yet.
+  The gate line shipped as `Pull request check:`, not `Completion gate:`, and the fallback
+  where drafts are refused is a `NOT READY` first line in the body, which `deploy-prd`
+  reads. Still open: condition 1 and the `INCOMPLETE` verdict (4.1, 4.2), the evidence
+  table and boundary paths (4.3, 4.4), the verify facts (4.5), the CI script (4.7), items
+  6 and 7 (4.8), and the evals (section 7). This slice of phase 3 was delivered ahead of
+  phases 1 and 2.
+- **Line numbers** are those of `932893e`. Pull request #37 shifts
+  `DEVELOPMENT_PROCESS.md` and `task-template.md` by a few lines.
 
 ---
 
@@ -149,7 +155,7 @@ scenario runs `implement`. Two things are reusable:
 
 ## 3. Gap analysis
 
-| # | Proposal item | Status in `main` | Gap |
+| # | Proposal item | Status at `932893e` | Gap |
 |---|---|---|---|
 | 1 | Completion gate | Partly: stale verdict blocks merge (`implement:31`) | No boundary rule; a missing verdict blocks nothing; no draft state; gaps are disclosable |
 | 2 | Limit `PASS` | Absent | `PASS` means "no findings"; evidence kind is unrecorded |
@@ -164,7 +170,7 @@ scenario runs `implement`. Two things are reusable:
 
 ## 4. Proposed design
 
-### 4.1 A third verdict, so that "not run" is not "broken"
+### 4.1 A fourth verdict, so that "not run" is not "broken"
 
 The proposal forbids `PASS` and `PASS WITH FINDINGS` for an unexecuted boundary but does
 not say what the verdict is. If it is `BLOCK`:
@@ -366,7 +372,7 @@ stale verdict, and a two-ticket commit fails.
 | 5 | Evals are run by hand with a real model and are not deterministic. "Fails on v0.7.0" may be 2 of 3. | Define the bar as a rate before running, for example 0 of 3 before and 3 of 3 after. |
 | 6 | Ten independent reviews for a ten-ticket epic costs real time and tokens. | Accept it; add the `confidence-check` red flag so the size is questioned before work starts. |
 | 7 | `BOUNDARY_PATHS` left at `Not configured` leaves the gate self-declared. | Setup recommends a value from the build files and says in plain words what the gap is. |
-| 8 | Phase 3 touches ten files that must agree. | `checks/lint.py` gains a check that every skill naming a verdict lists all four. |
+| 8 | Phase 3 touches twelve files that must agree. | `checks/lint.py` gains a check that every skill naming a verdict lists all four. |
 
 ## 9. Overlap findings
 

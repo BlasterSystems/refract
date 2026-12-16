@@ -19,5 +19,5 @@ Reusing checks: when the calling workflow (for example `implement`) ran `self-re
 6. **Stage explicitly**, file by file.
 7. **Write the message** from the staged diff: `type(scope): summary`, with types such as `feat`, `fix`, `refactor`, `docs`, `test`, `chore`. Reference the ticket key when the project uses one, mention dependency or security-relevant changes when present, and add any attribution the project's rules require.
 8. **Commit.**
-9. **Push only when the user asked for it** (or the calling workflow, such as `implement` opening a pull request, requires it), and only the current feature branch. Never force-push without explicit confirmation.
+9. **Push only when the user asked for it** (or the calling workflow, such as `implement` opening a pull request, requires it), and only the current feature branch. Never force-push without explicit confirmation. When the branch has an open pull request and the push changes anything but the task file, the branch document, or a STOP record, an earlier `Pull request check: READY` no longer holds: apply the `pr-check` skill after the push, unless `pr-check` itself called this skill.
 10. **Report** the commit hash, branch, files changed, whether it was pushed, and the branch-document sections touched.

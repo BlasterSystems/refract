@@ -85,8 +85,8 @@ Describe the required outcome.
 
 - Goal and acceptance criteria met:
 - Correctness:
-- Self-review (`self-review` result; fixed items and deletions):
-- Security (security-check result):
+- Self-review: <result>, commit <SHA or "uncommitted"> (`self-review` result; fixed items and deletions)
+- Security: <result>, STOP: <yes|no>, commit <SHA or "uncommitted"> (`security-check` result)
 - Dependencies, versions, and supply chain:
 - Data isolation and authorization:
 - Compatibility and migrations:
@@ -100,6 +100,6 @@ Describe the required outcome.
 ## Completion summary
 
 - **Technical decisions:**
-- **Known limitations:**
+- **Known limitations** (not a check that could not run: that is `NOT READY`):
 - **Deployment notes:**
 - **Follow-ups:**
