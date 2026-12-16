@@ -136,6 +136,12 @@ Every STOP has one record, so that later sessions and the deploy skills can see 
 
 Record the latest `quality-review` verdict in the task file's Review section and in the pull request, as `Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA or "uncommitted">`. A `BLOCK` is resolved only by a later `quality-review`, in a fresh context, of the change that contains the fix: the fixed diff, reviewed before it is committed, or a commit that contains the fix. Record `uncommitted` when the reviewed diff was not committed yet. The author's own "fixed" note does not resolve it. Whoever gets a fresh verdict updates both places with it, so that the recorded verdict is always the latest one. The deploy skills read the latest recorded verdict of every pull request they ship.
 
+A verdict covers the diff that was reviewed and nothing later.
+
+- **Changes after the review.** Only these files may change after the latest `quality-review` without a fresh one: the task file, the branch document under `docs/branches/`, and a STOP record. Any other change needs a fresh `quality-review` before it is committed, or before merge when it is already committed: a fix for a finding of any severity, a `self-review` fix, or a conflict resolution. The fresh review may be limited to what changed since the reviewed diff, unless the earlier verdict was `BLOCK`.
+- **The commit that holds the reviewed diff.** A task file cannot hold the SHA of the commit that contains it, so its line may say `uncommitted`. The pull request's line must not: when the reviewed diff is committed, put that commit's SHA in the pull request's line.
+- **Check before merge and before deploy.** Compare the recorded SHA with the pull request's head: `git diff --name-only <recorded SHA> <head>`. If the branch was updated from the default branch in between, look only at files the pull request itself changes. The verdict covers what ships when no file outside the three kinds above differs. It does not when such a file differs, when the pull request's line says `uncommitted`, or when the SHA is not in the pull request's history. Then get a fresh `quality-review` before merge; at deploy, the deploy skills name the pull request and the files and continue only on the user's explicit yes.
+
 Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, and remaining risks or rollback.
 
 For security-sensitive changes or open vulnerability questions:
