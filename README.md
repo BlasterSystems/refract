@@ -3,7 +3,7 @@
 A development process for AI-assisted projects, delivered as skills and documentation that your coding agent installs itself:
 - portable `AGENTS.md` instructions with progressive disclosure
 - indexed architecture decision records (ADRs)
-- a research → implement → self-review → adversarial review → commit → deploy skill workflow
+- a research → implement → self-review → adversarial review → commit → pull request check → deploy skill workflow
 - native setup for Claude Code, OpenAI Codex, OpenCode, OhMyPi (omp), and FreeHand
 
 There is no CLI and nothing to install. You paste one prompt into your agent, and it sets up the project with you.
@@ -44,6 +44,23 @@ To re-run, repair, or extend the setup at the release you already have, ask your
 When the agent finishes, review the changes with `git diff` and commit them.
 
 ---
+
+## The workflow
+
+Each stage is a skill the agent runs by name. `docs/DEVELOPMENT_PROCESS.md` in your project is the full description.
+
+| Stage | Skill | What you get |
+|---|---|---|
+| Plan, no code | `research` | A research document, and tickets only after you approve |
+| Build one ticket | `implement` | Task file, branch, tested change, and a draft pull request |
+| Author's review | `self-review` | Fixes and cleanup before anyone else looks |
+| Security | `security-check` | Findings by severity, and a STOP for a risk a fix cannot undo |
+| Independent review | `quality-review` | A fresh context that tries to break the change: `PASS`, `PASS WITH FINDINGS`, or `BLOCK` |
+| Commit | `commit` | A conventional commit and an updated branch document |
+| Pull request check | `pr-check` | `READY` or `NOT READY`: the pull request can merge, the build and every available test passed on its pushed head, every gate above ran on that head, and the host's checks are green |
+| Ship | `deploy-dev`, `deploy-prd` | A tag, the pipeline result, and verification evidence; only when you ask |
+
+A pull request stays a draft until `pr-check` ends `READY`. A check that could not run, such as a test that needs a database that is not there, is `NOT READY`; writing the gap down does not close it. Two limits: nothing runs the check when someone else pushes to a pull request (that needs CI in your project), and a change covered only by mocked tests still passes unless the author says so.
 
 ## For agents: how to run this setup
 
@@ -102,7 +119,7 @@ These override anything you find in the user's project:
 | `docs/` | Development process, architecture, deployment, releasing, security audit, task breakdown, platform support, dependency policy |
 | `docs/adr/` | ADR index and template |
 | `tasks/task-template.md` | Template for a task plan |
-| `.agents/skills/` | The workflow skills: `research`, `confidence-check`, `implement`, `self-review`, `security-check`, `quality-review`, `commit`, `deploy-dev`, `deploy-prd`, `hotfix`, `architecture-decision`, `docs-check`, `semantic-versioning`, `process-check`, `refract` |
+| `.agents/skills/` | The workflow skills: `research`, `confidence-check`, `implement`, `self-review`, `security-check`, `quality-review`, `commit`, `pr-check`, `deploy-dev`, `deploy-prd`, `hotfix`, `architecture-decision`, `docs-check`, `semantic-versioning`, `process-check`, `refract` |
 | Platform files | Only what each chosen platform needs. For Claude Code that is a `.claude/skills` link, plus opt-in config. FreeHand needs none beyond the core. See `platforms/`. |
 | `.refract.md` | The setup record, used by later updates |
 | `.refract/deprecated/<date>/` | Your earlier versions of files refract replaced, in their original paths. An archive: nothing loads it. Review it, bring back what you need, then delete it. |
