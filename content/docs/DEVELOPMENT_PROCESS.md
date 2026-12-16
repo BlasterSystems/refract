@@ -143,7 +143,7 @@ A verdict covers the diff that was reviewed and nothing later.
 - **The commit that holds the reviewed diff.** A task file cannot hold the SHA of the commit that contains it, so its line may say `uncommitted`. The pull request's line must not: when the reviewed diff is committed, put that commit's SHA in the pull request's line.
 - **Check before merge and before deploy.** Compare the recorded SHA with the pull request's head: `git diff --name-only <recorded SHA> <head>`. If the branch was updated from the default branch in between, look only at files the pull request itself changes. The verdict covers what ships when no file outside the three kinds above differs. It does not when such a file differs, when the pull request's line says `uncommitted`, or when the SHA is not in the pull request's history. Then get a fresh `quality-review` before merge; at deploy, the deploy skills name the pull request and the files and continue only on the user's explicit yes.
 
-Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, the pull request check result, and remaining risks or rollback.
+Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, the `self-review` and `security-check` results with their commit, the pull request check result, and remaining risks or rollback.
 
 For security-sensitive changes or open vulnerability questions:
 - If the security-audit skill is installed, use it in guidance mode; see `docs/SECURITY_AUDIT.md`.
