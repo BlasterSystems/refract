@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-16
+
+Upgrade from 0.7.0 with the README's upgrade prompt or the `refract` skill. Nothing was withdrawn or renamed, so `MIGRATIONS.md` has no section for this release.
+
 ### Added
 
 - **`pr-check` skill.** `implement` and `hotfix` now open the pull request as a draft and apply `pr-check` to it. The skill opens a pull request when finished work has none, confirms that it can merge, brings the branch up to date with its base, runs the build and every available test on the pushed head, runs any quality gate (`self-review`, `security-check`, `quality-review`) that has not run on that head, and reads the host's checks. It records `Pull request check: <READY | NOT READY (<reasons>)>, commit <head SHA>` in the task file and the pull request, and marks the draft ready only on `READY`.
