@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **A review verdict covers only the diff that was reviewed.** After the latest `quality-review`, any change other than the task file, the branch document, or a STOP record needs a fresh review before commit or merge; `implement`, `hotfix`, and `commit` apply this. The pull request records the SHA of the commit that holds the reviewed diff, never `uncommitted`. `deploy-dev` and `deploy-prd` compare that SHA with the pull request's head and, where files changed after the review, name them and continue only on the user's explicit yes. Pull requests made before this release record no such SHA, so deploys that ship them ask for that confirmation.
+
 ## [0.7.0] - 2026-12-15
 
 Upgrade from 0.6.0 with the README's upgrade prompt or the `refract` skill. Nothing was withdrawn or renamed, so `MIGRATIONS.md` has no section for this release.
