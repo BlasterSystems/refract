@@ -45,6 +45,23 @@ When the agent finishes, review the changes with `git diff` and commit them.
 
 ---
 
+## The workflow
+
+Each stage is a skill the agent runs by name. `docs/DEVELOPMENT_PROCESS.md` in your project is the full description.
+
+| Stage | Skill | What you get |
+|---|---|---|
+| Plan, no code | `research` | A research document, and tickets only after you approve |
+| Build one ticket | `implement` | Task file, branch, tested change, and a draft pull request |
+| Author's review | `self-review` | Fixes and cleanup before anyone else looks |
+| Security | `security-check` | Findings by severity, and a STOP for a risk a fix cannot undo |
+| Independent review | `quality-review` | A fresh context that tries to break the change: `PASS`, `PASS WITH FINDINGS`, or `BLOCK` |
+| Commit | `commit` | A conventional commit and an updated branch document |
+| Pull request check | `pr-check` | `READY` or `NOT READY`: the pull request can merge, the build and every available test passed on its pushed head, every gate above ran on that head, and the host's checks are green |
+| Ship | `deploy-dev`, `deploy-prd` | A tag, the pipeline result, and verification evidence; only when you ask |
+
+A pull request stays a draft until `pr-check` ends `READY`. A check that could not run, such as a test that needs a database that is not there, is `NOT READY`; writing the gap down does not close it. Two limits: nothing runs the check when someone else pushes to a pull request (that needs CI in your project), and a change covered only by mocked tests still passes unless the author says so.
+
 ## For agents: how to run this setup
 
 You are probably reading this because a user asked you to set up their project. This section tells you what you need and how the process goes. The full procedure is in `BOOTSTRAP.md`. Follow it step by step; don't improvise from this summary.
