@@ -52,6 +52,7 @@ Describe the required outcome.
 - [ ] Update documentation
 - [ ] Run validation
 - [ ] Run the self-review gate before independent review
+- [ ] Open the pull request as a draft and run the pull request check
 
 ## Architecture impact
 
@@ -93,7 +94,8 @@ Describe the required outcome.
 - Tests:
 - Documentation and ADRs:
 - Independent review: <verdict>, STOP: <yes|no>, commit <reviewed SHA or "uncommitted"> (latest `quality-review`, fresh context; the pull request records the commit SHA, never `uncommitted`)
-- Residual risks and follow-ups:
+- Pull request check: <READY | NOT READY (<reasons>)>, commit <head SHA> (latest `pr-check`)
+- Residual risks and follow-ups (a check that could not run is not a residual risk: it makes the pull request check `NOT READY`):
 
 ## Completion summary
 

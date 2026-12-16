@@ -24,7 +24,7 @@ Treat values marked “Not configured” or “Not detected” as unknown. Inspe
 7. Never expose credentials or weaken security controls to make a task pass. Fix a security defect that exists only in your uncommitted change. Stop and report, with an action plan, a considerable security or supply-chain risk that fixing the working tree does not remedy, and do not commit, push, or deploy until the user decides; see the STOP rule in `docs/DEVELOPMENT_PROCESS.md`.
 8. To re-run or upgrade this project's agent setup, use the `refract` skill. `.refract.md` records what refract set up and from which release.
 9. For versions, releases, or tags, read `docs/RELEASING.md` and use the `semantic-versioning` skill.
-10. Follow the skill workflow in `docs/DEVELOPMENT_PROCESS.md`: `research` before code for new features, `implement` for one ticket, `security-check` and an independent adversarial review (`quality-review`) before every merge, `commit` for commits. Deploy only through `deploy-dev` and `deploy-prd`, and only when asked.
+10. Follow the skill workflow in `docs/DEVELOPMENT_PROCESS.md`: `research` before code for new features, `implement` for one ticket, `security-check` and an independent adversarial review (`quality-review`) before every merge, `commit` for commits, `pr-check` on every open pull request before calling it ready. Deploy only through `deploy-dev` and `deploy-prd`, and only when asked.
 11. Install skills, agents, hooks, and settings for this project inside this repository only, never in user-level or global agent directories.
 
 ## Progressive Disclosure

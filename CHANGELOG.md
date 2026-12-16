@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- **`pr-check` skill.** `implement` and `hotfix` now open the pull request as a draft and apply `pr-check` to it. The skill opens a pull request when finished work has none, confirms that it can merge, brings the branch up to date with its base, runs the build and every available test, and runs any quality gate (`self-review`, `security-check`, `quality-review`) that has not run on the pull request's head. It records `Pull request check: <READY | NOT READY (<reasons>)>, commit <head SHA>` in the task file and the pull request, and marks the draft ready only on `READY`. A check that could not run, for example because a database is missing, is `NOT READY`: writing the gap down no longer closes it. The task template has a line for the result. Nothing runs this automatically when someone else opens or updates a pull request; that needs CI in the project.
+
 ### Changed
 
 - **A review verdict covers only the diff that was reviewed.** After the latest `quality-review`, any change other than the task file, the branch document, or a STOP record needs a fresh review before commit or merge; `implement`, `hotfix`, and `commit` apply this. The pull request records the SHA of the commit that holds the reviewed diff, never `uncommitted`. `deploy-dev` and `deploy-prd` compare that SHA with the pull request's head and, where files changed after the review, name them and continue only on the user's explicit yes. Pull requests made before this release record no such SHA, so deploys that ship them ask for that confirmation.

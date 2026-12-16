@@ -19,6 +19,7 @@ The portable project skills implement this process. Invoke them by name on any s
 | Security | `security-check` | CRITICAL / WARNING / INFO report and STOP when considerable |
 | Adversarial review | `quality-review` | Independent review that tries to break the change: verdict, verified findings, claims that survived |
 | Commit | `commit` | Conventional commit and updated branch document |
+| Open pull request | `pr-check` | `READY` or `NOT READY`: mergeable, build and every available test passed on the up-to-date branch, and every quality gate run on the head |
 | Deploy | `deploy-dev`, `deploy-prd` | Tag, pipeline result, verification evidence |
 | Emergency | `hotfix` | Minimal fix through the full checks |
 | Decisions | `architecture-decision` | Indexed ADR |
@@ -142,7 +143,13 @@ A verdict covers the diff that was reviewed and nothing later.
 - **The commit that holds the reviewed diff.** A task file cannot hold the SHA of the commit that contains it, so its line may say `uncommitted`. The pull request's line must not: when the reviewed diff is committed, put that commit's SHA in the pull request's line.
 - **Check before merge and before deploy.** Compare the recorded SHA with the pull request's head: `git diff --name-only <recorded SHA> <head>`. If the branch was updated from the default branch in between, look only at files the pull request itself changes. The verdict covers what ships when no file outside the three kinds above differs. It does not when such a file differs, when the pull request's line says `uncommitted`, or when the SHA is not in the pull request's history. Then get a fresh `quality-review` before merge; at deploy, the deploy skills name the pull request and the files and continue only on the user's explicit yes.
 
-Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, and remaining risks or rollback.
+### Pull request check
+
+A pull request is opened as a draft and stays one until the `pr-check` skill ends `READY` for its head. The skill opens the pull request when the finished work has none, confirms that it can merge, runs the build and every available test on the branch after bringing it up to date with its base, and runs any quality gate (`self-review`, `security-check`, `quality-review`) that has not run on that head. It records `Pull request check: <READY | NOT READY (<reasons>)>, commit <head SHA>` in the task file's Review section and in the pull request. Run it again when the head or the base changes.
+
+A check that could not run is `NOT READY`, with the command and what was missing. A gap that is only written down, as a limitation or a residual risk, is still a gap: it never makes a pull request ready. The gates still run before the commit; this check catches a gate that was missed, and it does not replace them.
+
+Pull request descriptions use a goal-oriented summary: the goal and acceptance-criteria status, change summary, validation evidence, dependency and security notes, the independent review verdict, the pull request check result, and remaining risks or rollback.
 
 For security-sensitive changes or open vulnerability questions:
 - If the security-audit skill is installed, use it in guidance mode; see `docs/SECURITY_AUDIT.md`.
